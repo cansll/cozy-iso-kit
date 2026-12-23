@@ -31,7 +31,7 @@
 <main id="main" class="wrap">
 <p class="crumb"><a href="index.html">Guides</a></p>
 <h1>Isometric furniture in Phaser 3: origin, depth and a walker</h1>
-<p>Two things go wrong when you put isometric furniture into Phaser. The sprites sit beside their tile, because Phaser centres every image. And <code>setDepth(sprite.y)</code> works until somebody walks around a sofa. This guide fixes both for a whole room, with a marker that walks between the pieces.</p>
+<p>Isometric furniture in Phaser sits beside its tile, because Phaser centres every image. And <code>setDepth(sprite.y)</code> works until somebody walks around a sofa. The room below fixes both, with a marker that walks between the pieces.</p>
 <figure><img src="../img/living_room.png" width="880" height="676" alt="Isometric pixel-art living room with sofa, armchair, coffee table, fireplace, bookshelves, lamp and plant" loading="lazy"><figcaption>The room the script below makes. The walking marker is left out of this picture.</figcaption></figure>
 
 <h2>Setup</h2>
@@ -82,7 +82,7 @@ function turn(piece, key) {
 }</code></pre></figure>
 <p><code>turn</code> does not check for free space. A long piece needs other tiles after a turn, and if its new footprint overlaps another one, <code>drawOrder</code> throws an error. Test it with <code>overlaps</code> first, as <code>moveWalker</code> does below.</p>
 
-<h2>Depth: count, do not measure</h2>
+<h2>Depth from the draw order</h2>
 <p>A depth is only a number to sort by, so it does not have to be a screen position. Put the pieces in the right order once, then number them:</p>
 <figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/phaser/room.mjs">examples/phaser/room.mjs</a></figcaption><pre tabindex="0"><code>function sortPieces(pieces) {
   drawOrder(pieces).forEach((piece, i) =&gt; {
@@ -181,12 +181,12 @@ function walk(scene, seconds) {
 <p class="next">Next guide: <a href="isometric-furniture-in-pixijs.html">Isometric furniture in PixiJS: anchor, zIndex and dragging</a></p>
 <aside class="card" aria-label="Free set">
 <a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
-<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<div><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
 <p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
 </aside>
 </main>
 <footer class="wrap">
-<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. This page sets no cookies and runs no scripts.</p>
 </footer>
 </body>
 </html>

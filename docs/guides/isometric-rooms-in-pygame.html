@@ -86,7 +86,7 @@ def load_views(free_set):
     def blits(self):
         """This piece, then what stands on it, as (image, position) pairs."""
         return [(p.image, p.topleft) for p in (self, *self.props)]</code></pre></figure>
-<p>A prop on a table is raised by <code>lift</code>, the height of the table top in pixels, is kept in the table's <code>props</code> list and is drawn right after the table.</p>
+<p>A prop on a table is raised by <code>lift</code>, the height of the table top in pixels. It is kept in the table's <code>props</code> list and drawn right after the table.</p>
 
 <h2>In what order</h2>
 <p>Sorting by <code>rect.bottom</code> is fine for trees and people. It fails for a long sofa with somebody at one end. Compare the floor that the pieces cover instead:</p>
@@ -214,12 +214,12 @@ if __name__ == "__main__":
 <p class="next">Next guide: <a href="isometric-furniture-in-tiled.html">Isometric furniture in Tiled: image collections and tile offsets</a></p>
 <aside class="card" aria-label="Free set">
 <a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
-<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<div><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
 <p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
 </aside>
 </main>
 <footer class="wrap">
-<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. This page sets no cookies and runs no scripts.</p>
 </footer>
 </body>
 </html>

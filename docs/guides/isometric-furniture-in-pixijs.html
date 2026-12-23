@@ -31,7 +31,7 @@
 <main id="main" class="wrap">
 <p class="crumb"><a href="index.html">Guides</a></p>
 <h1>Isometric furniture in PixiJS: anchor, zIndex and dragging</h1>
-<p>PixiJS draws and handles the mouse, and leaves the rest to you. For a room you can rearrange, that leaves three questions: where the image goes, which piece is in front, and which piece the player clicked. This guide answers them for PixiJS 8.</p>
+<p>PixiJS draws and handles the mouse, and leaves the rest to you. For a room you can rearrange, you still have to work out where the image goes, which piece is in front, and which piece the player clicked. The code here is for PixiJS 8.</p>
 <figure><img src="../img/living_room.png" width="880" height="676" alt="Isometric pixel-art living room with sofa, armchair, coffee table, fireplace, bookshelves, lamp and plant" loading="lazy"><figcaption>The room before you move anything. Every piece of furniture in it can be dragged.</figcaption></figure>
 
 <h2>Setup</h2>
@@ -125,7 +125,7 @@ sortPieces();</code></pre></figure>
 }</code></pre></figure>
 <p>You do not need to set <code>sortableChildren</code>: in version 8, giving a child a <code>zIndex</code> other than 0 turns it on.</p>
 
-<h2>Click the sofa, not its empty corner</h2>
+<h2>Hit testing by pixel</h2>
 <p>PixiJS tests a click against the rectangle of the image. An isometric sprite leaves the corners of that rectangle empty, and behind an empty corner there is often another piece. Give every sprite a hit area that looks at the pixels. The teapot needs one too, or its empty corners pull the table along:</p>
 <figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pixi/room.mjs">examples/pixi/room.mjs</a></figcaption><pre tabindex="0"><code>// Without this a click on the empty corner of an image would hit the piece.
 const canvas = new OffscreenCanvas(1, 1);
@@ -182,18 +182,18 @@ function tryMove(piece, u, v) {
   return true;
 }</code></pre></figure>
 <p>A piece that hits another one stops there and jumps to the next free place under the mouse.</p>
-<p>The example was tested in Chrome with real mouse events: dragging from an empty corner of the coffee table or of the teapot leaves the table where it is, and dragging the table top 40 room pixels left and 20 down (80 and 40 on the page, which shows the room at twice its size) moves it one metre along the floor. The pictures before and after are the same as a reference drawing, pixel by pixel.</p>
+<p>The example was tested in an automated Chrome run: dragging from an empty corner of the coffee table or of the teapot leaves the table where it is, and dragging the table top 40 room pixels left and 20 down (80 and 40 on the page, which shows the room at twice its size) moves it one metre along the floor. The pictures before and after are the same as a reference drawing, pixel by pixel.</p>
 
 <p class="next">In the browser: <a href="../tools/sprite-anchor-finder.html">Sprite anchor finder</a>, <a href="../tools/isometric-draw-order-checker.html">Draw order checker</a></p>
 <p class="next">Next guide: <a href="isometric-rooms-in-pygame.html">Isometric rooms in pygame: where to blit, in what order, what to cache</a></p>
 <aside class="card" aria-label="Free set">
 <a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
-<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<div><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
 <p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
 </aside>
 </main>
 <footer class="wrap">
-<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. This page sets no cookies and runs no scripts.</p>
 </footer>
 </body>
 </html>

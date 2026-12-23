@@ -1,41 +1,37 @@
 /* The tool pages: forms, drawings and a dark scheme. Loaded after style.css, on these pages only. */
-:root { color-scheme: light dark; --link: var(--red-dark); --title: var(--red); --field: #fffdf8; --code: #f6e4c6; --mark: #a02c1c; --halo: #fff8ec;
-  --top: #ecd3a4; --left: #c99a62; --right: #a87645; --on-box: #2c1810; --button-text: #fcf0e0; }
+:root { color-scheme: light dark; --field: #fffdf8; --mark: #a02c1c; --halo: #fff8ec;
+  --top: #ecd3a4; --left: #c99a62; --right: #a87645; --on-box: #2c1810; }
 @media (prefers-color-scheme: dark) {
-  :root { --ink: #f4e6d4; --soft: #d0b69e; --paper: #221712; --sheet: #2e201a; --line: #644c3a; --wood-dark: #dba56c;
-    --link: #f2a693; --title: #f2a693; --field: #1a110d; --code: #44311f; --mark: #ff8f78; --halo: #221712; }
+  :root { --ink: #f4e6d4; --soft: #d0b69e; --paper: #1d1410; --sheet: #2e201a; --line: #644c3a; --wood-dark: #dba56c;
+    --board: #120b08; --link: #a9c8ec; --chip: #44311f; --field: #1a110d; --mark: #ff8f78; --halo: #221712; }
 }
-a { color: var(--link); }
-.mark { color: var(--title); }
-.button, .button:hover { color: var(--button-text); }
-:not(pre) > code { background: var(--code); }
 
 .tool { margin-top: 1.6rem; }
 .tool fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .3rem 1rem; margin: 1rem 0 0; padding: .6rem 1rem 1rem; border: 2px solid var(--line); background: var(--sheet); min-width: 0; }
-.tool legend { font-weight: 650; padding: 0 .4rem; }
+.tool legend { font-weight: 700; padding: 0 .4rem; }
 .tool .wide { grid-column: span 2; }
 .tool .field { display: grid; align-content: end; gap: .2rem; min-width: 0; }
 .tool label, .out label { font-size: .94rem; }
 .tool input, .tool select, .tool textarea, .out textarea { font: 1rem/1.4 var(--body); color: var(--ink); background: var(--field); border: 2px solid var(--soft); border-radius: 0; padding: .4rem .5rem; min-width: 0; width: 100%; }
-.tool input[type="file"] { padding: .3rem; font-size: .94rem; }
+.tool input[type="file"] { padding: .2rem .3rem; font-size: .94rem; height: calc(2.2rem + 4px); box-sizing: border-box; }
 .tool input[aria-invalid="true"] { border-color: var(--mark); border-style: dashed; }
 .tool output { grid-column: 1 / -1; margin-top: .4rem; }
-.tool button, .out button { font: 600 .94rem/1.3 var(--body); color: var(--ink); background: var(--field); border: 2px solid var(--soft); padding: .5rem .8rem; min-height: 2.5rem; align-self: end; cursor: pointer; }
+.tool button, .out button { font: 700 .94rem/1.3 var(--body); color: var(--ink); background: var(--field); border: 2px solid var(--soft); padding: .5rem .8rem; min-height: 2.5rem; align-self: end; cursor: pointer; }
 .tool button:hover, .out button:hover { border-color: var(--ink); }
 .tool button:disabled, .out button:disabled { opacity: .55; cursor: default; }
 .hint { font-size: .94rem; color: var(--soft); }
-.problem { color: var(--mark); font-weight: 600; }
+.problem { color: var(--mark); font-weight: 700; }
 .problem:empty { display: none; }
 [hidden] { display: none !important; }
 
 .out { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; align-items: end; margin-top: 1.4rem; }
-.out label { font-weight: 650; }
+.out label { font-weight: 700; }
 .out textarea { grid-column: 1 / -1; font: .86rem/1.6 var(--mono); resize: vertical; tab-size: 4; white-space: pre; overflow-x: auto; }
 .tool textarea { resize: vertical; }
 
 .plan { display: block; width: 100%; margin-top: 1.4rem; background: var(--sheet); outline: 2px solid var(--line); outline-offset: -2px; }
 figure .plan { margin: 0; }
-.plan text { font: 600 15px var(--body); fill: var(--ink); }
+.plan text { font: 700 15px var(--body); fill: var(--ink); }
 .ground { fill: var(--field); stroke: var(--wood); stroke-width: 2; }
 .rule { stroke: var(--line); }
 .mark-tile { fill: var(--wood); }

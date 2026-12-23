@@ -31,7 +31,7 @@
 <main id="main" class="wrap">
 <p class="crumb"><a href="index.html">Guides</a></p>
 <h1>Isometric 2:1 grid maths: tiles to pixels and back</h1>
-<p>You need two conversions: from a floor tile to the pixel where it is drawn, and from a mouse click back to the tile under it. This guide derives both for a tile of 80 x 40 px. Change the two constants for any other 2:1 size.</p>
+<p>You need two conversions: from a floor tile to the pixel where it is drawn, and from a mouse click back to the tile under it. The tile here is 80 x 40 px. Change the two constants for any other 2:1 size.</p>
 <figure><img src="../img/grid.svg" width="480" height="272" alt="Diagram of a 4 by 4 isometric floor. The u axis runs down and to the right, the v axis down and to the left. Point (3, 1) is at x 80, y 80 and point (1, 3) at x minus 80, y 80. Tile (2, 1) is highlighted." loading="lazy"><figcaption>Floor axes on screen. Tile (2, 1) is the diamond between floor points (2, 1) and (3, 2).</figcaption></figure>
 
 <h2>Tile to screen</h2>
@@ -55,7 +55,7 @@ function toScreen(u, v, origin = { x: 0, y: 0 }) {
   const b = (y - origin.y) / (TILE_H / 2);   // u + v
   return { u: (a + b) / 2, v: (b - a) / 2 };
 }</code></pre></figure>
-<p>That is an exact point on the floor. To get a tile, round both numbers down:</p>
+<p>That is a point on the floor. To get a tile, round both numbers down:</p>
 <figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/iso.mjs">examples/js/iso.mjs</a></figcaption><pre tabindex="0"><code>function tileAt(x, y, origin = { x: 0, y: 0 }) {
   const { u, v } = toFloor(x, y, origin);
   return { i: Math.floor(u), j: Math.floor(v) };
@@ -71,7 +71,7 @@ function tileUnderMouse(mouse, camera, zoom, origin) {
 <p>With the camera at (0, 50) and a zoom of 2, a click at (160, 60) is world point (80, 80), which is tile (3, 1).</p>
 
 <h2>How large is the room on screen?</h2>
-<p>A floor of nU x nV tiles is as wide as it is long and deep together:</p>
+<p>On screen the two sides of a floor of nU x nV tiles add up:</p>
 <figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/iso.mjs">examples/js/iso.mjs</a></figcaption><pre tabindex="0"><code>// Size of an nU x nV floor, and the origin that puts its top left on (0, 0).
 function floorBox(nU, nV) {
   return {
@@ -92,12 +92,12 @@ function floorBox(nU, nV) {
 <p class="next">Next guide: <a href="isometric-draw-order.html">Isometric draw order: why y-sort fails on long furniture</a></p>
 <aside class="card" aria-label="Free set">
 <a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
-<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<div><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
 <p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
 </aside>
 </main>
 <footer class="wrap">
-<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. This page sets no cookies and runs no scripts.</p>
 </footer>
 </body>
 </html>

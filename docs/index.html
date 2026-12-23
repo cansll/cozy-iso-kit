@@ -31,31 +31,35 @@
 <main id="main" class="wrap">
 <section class="lead">
 <div>
-<h1>Build isometric rooms that line up</h1>
-<p>Ten guides with tested code, tools that run in the browser and a free set of 32 pixel-art furniture and room pieces on one 80 x 40 px grid.</p>
-<p><a class="button" href="guides/index.html">Read the guides</a></p>
+<h1>Guides and tools for isometric pixel-art rooms</h1>
+<p>Ternkiln makes isometric pixel-art furniture. These pages cover what the sprites need once they are in a game: where each piece stands on the floor, and what it is drawn in front of.</p>
 </div>
 <figure><img src="img/living_room.png" width="880" height="676" alt="Isometric pixel-art living room: green sofa, red armchair, coffee table on a beige rug, brick fireplace between two bookshelves, floor lamp and a monstera" loading="lazy"><figcaption>The living room of the free set, 5 x 5 m. Its layout is <code><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/living_room.json">examples/<wbr>living_room.json</a></code>.</figcaption></figure>
 </section>
 
 <h2>Guides</h2>
-<p>Each guide answers one question. The code comes straight from example files that are run and checked against the free set. The one exception, an import script for Unity, says so in its guide.</p>
-<ol class="guides"><li><h3><a href="guides/isometric-grid-maths.html">Isometric 2:1 grid maths: tiles to pixels and back</a></h3><p>Convert floor tiles to screen pixels and mouse clicks to tiles on an 80 x 40 px isometric grid, with the rounding mistake that breaks tile picking.</p></li><li><h3><a href="guides/isometric-draw-order.html">Isometric draw order: why <span class="nb">y-sort</span> fails on long furniture</a></h3><p>Y-sort puts a dining table over the chair in front of it. Compare footprints instead: a short test and a topological sort for pieces that do not overlap.</p></li><li><h3><a href="guides/isometric-sprite-pivot.html">Sprite pivot, anchor and origin on isometric furniture</a></h3><p>What a pivot is, which point of an isometric sprite to use, values for Unity, Godot, Phaser, PixiJS and pygame, Tiled&#x27;s offset, and a Unity script for all sprites.</p></li><li><h3><a href="guides/isometric-sprites-in-godot-4.html">Placing isometric furniture sprites in Godot 4</a></h3><p>Set the anchor of a Sprite2D to its floor corner, place it by footprint in metres, line it up with an isometric TileMapLayer and order it without Y Sort.</p></li><li><h3><a href="guides/isometric-furniture-in-phaser-3.html">Isometric furniture in Phaser 3: origin, depth and a walker</a></h3><p>Place isometric sprites by their floor corner with setDisplayOrigin, set depth from footprints instead of y, and let a marker walk between sofa and table.</p></li><li><h3><a href="guides/isometric-furniture-in-pixijs.html">Isometric furniture in PixiJS: anchor, zIndex and dragging</a></h3><p>Put isometric sprites on the floor in PixiJS 8, order them with zIndex from their footprints, and drag them on a 5 cm grid without overlaps.</p></li><li><h3><a href="guides/isometric-rooms-in-pygame.html">Isometric rooms in pygame: where to blit, in what order, what to cache</a></h3><p>Blit isometric furniture in pygame by its floor corner, sort it by footprint so a marker can walk between the furniture, and keep walls and floor on one surface.</p></li><li><h3><a href="guides/isometric-furniture-in-tiled.html">Isometric furniture in Tiled: image collections and tile offsets</a></h3><p>Why isometric furniture lands beside its tile in Tiled, and two ways to fix it: a drawing offset per tileset, or a position formula for tile objects.</p></li><li><h3><a href="guides/readable-isometric-room.html">Designing a readable isometric room</a></h3><p>Lay out an isometric room players can read: which walls to leave out, what a front wall hides, clear door lanes, and how to measure the floor that stays visible.</p></li><li><h3><a href="guides/isometric-characters-behind-walls.html">Characters behind walls and in doorways in isometric rooms</a></h3><p>Find out which wall hides an isometric character, fade only that metre, and split a doorway into posts and lintel so that walking through it draws correctly.</p></li></ol>
+<p>All of them use one grid: an 80 x 40 px floor diamond that stands for 1 x 1 metre. The code comes straight from example files that are run and checked against the free set. The one exception, an import script for Unity, says so in its guide.</p>
+<div class="groups"><section><h3>For any engine</h3><ul><li><a href="guides/isometric-grid-maths.html">Grid maths</a><p>Tiles to screen pixels, mouse clicks back to tiles, and the rounding mistake that breaks tile picking.</p></li><li><a href="guides/isometric-draw-order.html">Draw order</a><p>Why does <span class="nb">y-sort</span> draw the dining table over the chair in front of it?</p></li><li><a href="guides/isometric-sprite-pivot.html">Pivots and anchors</a><p>The point an engine holds a sprite by, and where to set it in Unity, Godot, Phaser, PixiJS, pygame and Tiled.</p></li></ul></section><section><h3>For one engine or tool</h3><ul><li><a href="guides/isometric-sprites-in-godot-4.html">Godot 4</a><p>A Sprite2D held by its floor corner on an isometric TileMapLayer, ordered without Y Sort.</p></li><li><a href="guides/isometric-furniture-in-phaser-3.html">Phaser 3</a><p>Depth set from footprints, so that a marker can walk between the sofa and the table.</p></li><li><a href="guides/isometric-furniture-in-pixijs.html">PixiJS</a><p>Furniture you can drag on a 5 cm grid without overlaps, ordered by zIndex.</p></li><li><a href="guides/isometric-rooms-in-pygame.html">pygame</a><p>Where to blit each sprite, and why walls and floor go on one surface.</p></li><li><a href="guides/isometric-furniture-in-tiled.html">Tiled</a><p>Why furniture lands beside its tile, and two ways to fix it.</p></li></ul></section><section><h3>About the room</h3><ul><li><a href="guides/readable-isometric-room.html">A readable room</a><p>Which walls can you leave out, and how do you measure the floor that stays visible?</p></li><li><a href="guides/isometric-characters-behind-walls.html">Characters behind walls</a><p>Fading only the metre of wall that hides the character, and a doorway that draws correctly while someone walks through it.</p></li></ul></section></div>
 
 <h2>Tools</h2>
-<p>Free, in the browser, without an account.</p>
-<ul class="guides"><li><h3><a href="tools/isometric-grid-converter.html">Isometric grid converter</a></h3><p>Pick a tile size, convert isometric tiles to screen pixels and back, and copy the matching grid settings for Godot 4, Tiled and Phaser.</p></li><li><h3><a href="tools/sprite-anchor-finder.html">Sprite anchor finder</a></h3><p>Load a PNG, mark its floor corner and footprint on a 2:1 grid, and copy pack.json, GDScript or Phaser code. The picture stays in your browser.</p></li><li><h3><a href="tools/isometric-draw-order-checker.html">Draw order checker</a></h3><p>Enter the footprints of your furniture to see the correct back to front order and every pair of pieces that y-sort draws the wrong way round.</p></li></ul>
+<p>They run in your browser. The anchor finder reads your PNG there and does not upload it.</p>
+<ul class="groups"><li><a href="tools/isometric-grid-converter.html">Isometric grid converter</a><p>Tiles to screen pixels and back at your tile size, with the matching grid settings for Godot 4, Tiled and Phaser.</p></li><li><a href="tools/sprite-anchor-finder.html">Sprite anchor finder</a><p>Suggests the floor corner and footprint of your own PNG. You correct it and copy pack.json, GDScript or Phaser code.</p></li><li><a href="tools/isometric-draw-order-checker.html">Draw order checker</a><p>Lists every pair of pieces in your room that <span class="nb">y-sort</span> draws the wrong way round, and gives the correct order.</p></li></ul>
 
 
 <h2 id="free-set">Free set</h2>
+<div class="free">
+<figure><img src="img/kitchen.png" width="800" height="636" alt="Isometric pixel-art kitchen: pantry, cooker, counter with sink and fridge along the right back wall, sideboard on the left back wall, a dining table with six chairs in the middle" loading="lazy"><figcaption>The kitchen of the free set, 5 x 4 m.</figcaption></figure>
+<div>
 <p>A living room and a kitchen: 32 objects as 75 transparent PNG sprites, with <code>pack.json</code> for sizes, anchors and footprints.</p>
-<ul>
-<li><strong>12 furniture pieces</strong>, each in four views: tall bookshelf, brick fireplace, three-seat sofa, coffee table, armchair, tall pantry cabinet, cooker with oven, kitchen counter with sink, fridge, sideboard, dining table for six, dining chair.</li>
-<li><strong>10 props</strong>: plain beige rug 3 x 2 m, floor lamp with fabric shade, monstera in a clay pot, three candles on a plate, teapot with two cups on a tray, kettle, toaster, set of three storage jars, fruit bowl, water jug with glasses.</li>
-<li><strong>10 room kit pieces</strong>: plain walls and window walls in cream and sage, a wall clock, a kitchen shelf, two floors, a wall corner cap and wall ends.</li>
-</ul>
+<table>
+<tr><th scope="row">Furniture, 12</th><td>tall bookshelf, brick fireplace, three-seat sofa, coffee table, armchair, tall pantry cabinet, cooker with oven, kitchen counter with sink, fridge, sideboard, dining table for six, dining chair. Each comes in four views.</td></tr>
+<tr><th scope="row">Props, 10</th><td>plain beige rug 3 x 2 m, floor lamp with fabric shade, monstera in a clay pot, three candles on a plate, teapot with two cups on a tray, kettle, toaster, set of three storage jars, fruit bowl, water jug with glasses.</td></tr>
+<tr><th scope="row">Room kit, 10</th><td>plain walls and window walls in cream and sage, a wall clock, a kitchen shelf, two floors, a wall corner cap and wall ends.</td></tr>
+</table>
 <p>You may use the files in commercial and non-commercial games, changed or not. You may not share or resell the files themselves, which is why they are on itch.io and not in the <a href="https://github.com/cansll/cozy-iso-kit">code repository</a>.</p>
 <p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get the free set on itch.io</a></p>
+</div>
+</div>
 
 <h2>Full packs</h2>
 <div class="packs">
@@ -64,7 +68,7 @@
 </div>
 </main>
 <footer class="wrap">
-<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. This page sets no cookies and runs no scripts.</p>
 </footer>
 </body>
 </html>
