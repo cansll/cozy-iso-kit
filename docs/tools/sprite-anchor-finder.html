@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; script-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Sprite anchor and footprint finder for isometric games | Cozy Iso Kit</title>
+<meta name="description" content="Load a PNG, mark its floor corner and footprint on a 2:1 grid, and copy pack.json, GDScript or Phaser code. The picture stays in your browser.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/tools/sprite-anchor-finder.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Sprite anchor and footprint finder for isometric games">
+<meta property="og:description" content="Load a PNG, mark its floor corner and footprint on a 2:1 grid, and copy pack.json, GDScript or Phaser code. The picture stays in your browser.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/tools/sprite-anchor-finder.html">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../tools.css">
+<script type="module" src="../js/anchor_page.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Sprite anchor finder", "description": "Load a PNG, mark its floor corner and footprint on a 2:1 grid, and copy pack.json, GDScript or Phaser code. The picture stays in your browser.", "url": "https://cansll.github.io/cozy-iso-kit/tools/sprite-anchor-finder.html", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cozy Iso Kit", "item": "https://cansll.github.io/cozy-iso-kit/"}, {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://cansll.github.io/cozy-iso-kit/tools/"}, {"@type": "ListItem", "position": 3, "name": "Sprite anchor finder", "item": "https://cansll.github.io/cozy-iso-kit/tools/sprite-anchor-finder.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="crumb"><a href="index.html">Tools</a></p>
+<h1>Sprite anchor and footprint finder for isometric games</h1>
+<noscript><p><strong>This tool needs JavaScript, which is off in your browser.</strong></p></noscript>
+<p>An isometric sprite needs two things before it stands where you put it: the anchor, which is the pixel of its floor corner nearest the viewer, and the footprint, the floor it covers. Load a PNG, correct the suggestion, and copy the numbers.</p>
+<div id="anchor-form" class="tool">
+<fieldset>
+<legend>Picture</legend>
+<div class="field wide"><label for="files">PNG files</label><input id="files" type="file" accept="image/png,.png" multiple></div>
+<div class="field"><label for="tile">Tile width, px</label><input id="tile" type="number" inputmode="numeric" data-whole="1" min="16" max="512" step="4" value="80"></div>
+<button id="box" type="button">Use a test box</button>
+</fieldset>
+<p class="hint">You can also drop files on the page. They are read in your browser and are not uploaded. PNG up to 2048 x 2048 px and 8 MB, at most 64 pictures.</p>
+<p id="file-problem" class="problem" role="status"></p>
+<p id="tile-problem" class="problem" role="status"></p>
+<div id="work" hidden>
+<div id="stage" class="stage">
+<canvas id="stage-canvas" role="img" aria-label="No picture"></canvas>
+<button id="h-left" type="button" class="handle edge" aria-label="Left footprint edge"></button>
+<button id="h-right" type="button" class="handle edge" aria-label="Right footprint edge"></button>
+<button id="h-anchor" type="button" class="handle" aria-label="Anchor"></button>
+</div>
+<p class="hint">Drag the round handle to the floor corner nearest the viewer and the square ones to the ends of the two floor edges. The arrow keys move a selected handle, with Shift in larger steps.</p>
+<fieldset>
+<legend>Sprite</legend>
+<div class="field wide"><label for="sprite">File</label><select id="sprite"></select></div>
+<div class="field wide"><label for="object">Name</label><input id="object" type="text" maxlength="80" spellcheck="false"></div>
+<div class="field wide"><label for="view">Facing</label><select id="view"><option value="sw">sw: front, to the lower left</option><option value="se">se: front, to the lower right</option><option value="ne">ne: back, to the upper right</option><option value="nw">nw: back, to the upper left</option></select></div>
+</fieldset>
+<fieldset>
+<legend>Anchor and footprint</legend>
+<div class="field"><label for="ax">Anchor x, px</label><input id="ax" type="number" data-whole="1" min="-2048" max="4096"></div>
+<div class="field"><label for="ay">Anchor y, px</label><input id="ay" type="number" data-whole="1" min="-2048" max="4096"></div>
+<div class="field"><label for="left">Left edge, cm</label><input id="left" type="number" inputmode="numeric" data-whole="1" min="1" max="6400"></div>
+<div class="field"><label for="right">Right edge, cm</label><input id="right" type="number" inputmode="numeric" data-whole="1" min="1" max="6400"></div>
+<div class="field"><label for="height">Height, cm</label><input id="height" type="number" inputmode="numeric" data-whole="1" min="0" max="6400"></div>
+</fieldset>
+<p class="hint">One tile is 100 cm. When you change the tile width, the footprints and heights of all pictures are suggested again, except the numbers you have changed yourself. Files named like crate_sw.png and crate_se.png become two views of one object.</p>
+<p class="buttons"><button id="guess" type="button">Suggest again</button> <button id="remove" type="button">Remove this picture</button></p>
+<p id="problem" class="problem" role="status"></p>
+<div class="out"><label for="pack">pack.json, all pictures</label><button type="button" data-copy="pack">Copy</button><textarea id="pack" readonly spellcheck="false"></textarea></div>
+<div class="out"><label for="godot">Godot 4, script for a Sprite2D</label><button type="button" data-copy="godot">Copy</button><textarea id="godot" readonly spellcheck="false"></textarea></div>
+<div class="out"><label for="phaser">Phaser</label><button type="button" data-copy="phaser">Copy</button><textarea id="phaser" readonly spellcheck="false"></textarea></div>
+</div>
+</div>
+
+<h2>How good is the suggestion?</h2>
+<p>The finder moves the two lower floor edges up from below until they touch the drawing, and takes the corner where they meet. On the 58 furniture and prop sprites of the free set, that corner was at most 1 px off to the side and 2 px too low, and the footprint edges were at most 15 cm off. The dark outline of a sprite is the usual reason for the pixel or two.</p>
+<p>A suggestion is only a start when the drawing does not fill its footprint. A plant with wide leaves gives a footprint that is too large, and so does a shadow or a glow with more than half opacity. The height is a rough guess: it treats every sprite as a box.</p>
+
+<h2>Using pack.json</h2>
+<p>The file has the same fields as the <code>pack.json</code> of the free set, so the script that places pieces in the Godot guide can read it. If your tile is not 80 px wide, change the tile size at the top of that script. The paths start with <code>sprites/</code>: put your PNG files in a folder of that name next to it.</p>
+
+<div class="next">
+<p>Guides:</p>
+<ul><li><a href="../guides/isometric-sprite-pivot.html">Sprite pivot, anchor and origin on isometric furniture</a></li><li><a href="../guides/isometric-sprites-in-godot-4.html">Placing isometric furniture sprites in Godot 4</a></li><li><a href="../guides/isometric-furniture-in-phaser-3.html">Isometric furniture in Phaser 3: origin, depth and a walker</a></li><li><a href="../guides/isometric-furniture-in-pixijs.html">Isometric furniture in PixiJS: anchor, zIndex and dragging</a></li><li><a href="../guides/isometric-rooms-in-pygame.html">Isometric rooms in pygame: where to blit, in what order, what to cache</a></li><li><a href="../guides/isometric-furniture-in-tiled.html">Isometric furniture in Tiled: image collections and tile offsets</a></li></ul>
+<p>More tools: <a href="isometric-grid-converter.html">Isometric grid converter</a>, <a href="isometric-draw-order-checker.html">Draw order checker</a></p>
+</div>
+<aside class="card" aria-label="Free set">
+<a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
+<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
+</aside>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies and no tracking. The tools run in your browser.</p>
+</footer>
+</body>
+</html>

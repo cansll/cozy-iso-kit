@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; script-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Isometric draw order checker: where y-sort breaks | Cozy Iso Kit</title>
+<meta name="description" content="Enter the footprints of your furniture to see the correct back to front order and every pair of pieces that y-sort draws the wrong way round.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/tools/isometric-draw-order-checker.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Isometric draw order checker: where y-sort breaks">
+<meta property="og:description" content="Enter the footprints of your furniture to see the correct back to front order and every pair of pieces that y-sort draws the wrong way round.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/tools/isometric-draw-order-checker.html">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../tools.css">
+<script type="module" src="../js/order_page.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Draw order checker", "description": "Enter the footprints of your furniture to see the correct back to front order and every pair of pieces that y-sort draws the wrong way round.", "url": "https://cansll.github.io/cozy-iso-kit/tools/isometric-draw-order-checker.html", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cozy Iso Kit", "item": "https://cansll.github.io/cozy-iso-kit/"}, {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://cansll.github.io/cozy-iso-kit/tools/"}, {"@type": "ListItem", "position": 3, "name": "Draw order checker", "item": "https://cansll.github.io/cozy-iso-kit/tools/isometric-draw-order-checker.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="crumb"><a href="index.html">Tools</a></p>
+<h1>Isometric draw order checker: where <span class="nb">y-sort</span> breaks</h1>
+<noscript><p><strong>This tool needs JavaScript, which is off in your browser.</strong></p></noscript>
+<p>Y-sort gives every sprite one number. For long pieces next to small ones, that is not enough. Enter the footprints of a room, and the checker shows the order to draw them in and which pairs a y-sort would get wrong.</p>
+<div id="order-form" class="tool">
+<fieldset>
+<legend>Room</legend>
+<div class="field wide"><label for="example">Example</label><select id="example"><option value="bench">Bench and two stools</option><option value="table">Table and four chairs</option><option value="crates">Four equal crates</option><option value="">Your own</option></select></div>
+<div class="field wide"><label for="point">Y-sort by</label><select id="point"><option value="near">near corner</option><option value="middle">middle</option><option value="far">far corner</option></select></div>
+</fieldset>
+<div class="pair">
+<figure><svg id="picture-y" class="plan" role="img" aria-label="The pieces drawn in y-sort order"></svg><figcaption>Drawn by y-sort. A piece with a red edge is covered by one that stands behind it, or overlaps another footprint.</figcaption></figure>
+<figure><svg id="picture-right" class="plan" role="img" aria-label="The pieces drawn in the order of their footprints"></svg><figcaption>Drawn by footprint.<span id="no-picture" hidden> There is no picture, because footprints overlap.</span></figcaption></figure>
+</div>
+<p class="hint">Drag a piece to move it, or change its numbers below.</p>
+<p id="problem" class="problem" role="status"></p>
+<section aria-labelledby="wrong-title"><h2 id="wrong-title">Y-sort</h2>
+<p id="wrong-text" role="status"></p>
+<ul id="wrong-pairs"></ul>
+<p>Pairs drawn wrong, by sort point: near corner <strong id="count-near"></strong>, middle <strong id="count-middle"></strong>, far corner <strong id="count-far"></strong>.</p></section>
+<section aria-labelledby="right-title"><h2 id="right-title">Correct order</h2>
+<p id="right-text" role="status"></p>
+<ol id="right-order"></ol>
+<div class="out"><label for="order-json">The order as JSON</label><button type="button" data-copy="order-json">Copy</button><textarea id="order-json" readonly rows="1" spellcheck="false"></textarea></div></section>
+<section aria-labelledby="pieces-title"><h2 id="pieces-title">Pieces</h2>
+<p>Everything is in tiles. (u, v) is the footprint corner farthest from the viewer; u runs to the lower right and v to the lower left.</p>
+<ol id="pieces" class="pieces"></ol>
+<p><button id="add" type="button">Add a piece</button></p>
+<details><summary>Paste a list</summary>
+<p id="bulk-help">One piece per line: name, u, v, size along u, size along v. At most 100 pieces.</p>
+<textarea id="bulk" rows="8" spellcheck="false" aria-label="List of pieces" aria-describedby="bulk-help"></textarea>
+<p id="bulk-problem" class="problem" role="status"></p>
+<p><button id="use-list" type="button">Use this list</button></p></details></section>
+</div>
+
+<h2>How it decides</h2>
+<p>If one piece ends before another starts along u or v, the first one stands behind the second and is drawn first. If one piece is behind the other on one axis and in front of it on the other, the two are side by side and either order is fine. Only pairs that share screen columns are counted: if each sprite stays within the columns of its footprint, the other pairs cannot cover each other. Footprints that overlap have no correct order and are left out of the count. A counted pair shows on screen once the sprites are tall enough to meet.</p>
+<p>The boxes in the pictures all have the same height. They stand for your sprites, which the checker does not know.</p>
+
+<div class="next">
+<p>Guides:</p>
+<ul><li><a href="../guides/isometric-draw-order.html">Isometric draw order: why y-sort fails on long furniture</a></li><li><a href="../guides/isometric-sprites-in-godot-4.html">Placing isometric furniture sprites in Godot 4</a></li><li><a href="../guides/isometric-furniture-in-phaser-3.html">Isometric furniture in Phaser 3: origin, depth and a walker</a></li><li><a href="../guides/isometric-furniture-in-pixijs.html">Isometric furniture in PixiJS: anchor, zIndex and dragging</a></li><li><a href="../guides/isometric-rooms-in-pygame.html">Isometric rooms in pygame: where to blit, in what order, what to cache</a></li><li><a href="../guides/isometric-characters-behind-walls.html">Characters behind walls and in doorways in isometric rooms</a></li></ul>
+<p>More tools: <a href="isometric-grid-converter.html">Isometric grid converter</a>, <a href="sprite-anchor-finder.html">Sprite anchor finder</a></p>
+</div>
+<aside class="card" aria-label="Free set">
+<a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
+<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
+</aside>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies and no tracking. The tools run in your browser.</p>
+</footer>
+</body>
+</html>

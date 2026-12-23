@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Isometric draw order: why y-sort fails on long furniture | Cozy Iso Kit</title>
+<meta name="description" content="Y-sort puts a dining table over the chair in front of it. Compare footprints instead: a short test and a topological sort for pieces that do not overlap.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/guides/isometric-draw-order.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Isometric draw order: why y-sort fails on long furniture">
+<meta property="og:description" content="Y-sort puts a dining table over the chair in front of it. Compare footprints instead: a short test and a topological sort for pieces that do not overlap.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/guides/isometric-draw-order.html">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Isometric draw order: why y-sort fails on long furniture", "description": "Y-sort puts a dining table over the chair in front of it. Compare footprints instead: a short test and a topological sort for pieces that do not overlap.", "url": "https://cansll.github.io/cozy-iso-kit/guides/isometric-draw-order.html", "mainEntityOfPage": "https://cansll.github.io/cozy-iso-kit/guides/isometric-draw-order.html", "inLanguage": "en", "image": "https://cansll.github.io/cozy-iso-kit/img/order_by_footprint.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}, "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="crumb"><a href="index.html">Guides</a></p>
+<h1>Isometric draw order: why <span class="nb">y-sort</span> fails on long furniture</h1>
+<p>Y-sort draws sprites in order of one point each, usually the foot. It works for characters and small props. Then you add a long table and a chair in front of it disappears behind the table's edge.</p>
+<div class="pair"><figure><img src="../img/order_by_anchor.png" width="720" height="568" alt="Six chairs around a dining table; the table covers the seat and back of the chair at its lower left side" loading="lazy"><figcaption><strong>Wrong:</strong> sorted by one point. The table covers the chair in the ring.</figcaption></figure><figure><img src="../img/order_by_footprint.png" width="720" height="568" alt="The same table and chairs with every chair in front of the table drawn over it" loading="lazy"><figcaption><strong>Right:</strong> sorted by footprint.</figcaption></figure></div>
+
+<h2>Why one point is not enough</h2>
+<p>The table's front corner is far down the screen because the table is long. The chair stands in front of the table's long side, but at its far end, so the chair's front corner is higher on screen. Y-sort therefore draws the chair first and the table over it. Y-sort compares u + v at the corner nearest the viewer, where <code>u</code> and <code>v</code> are metres along the two floor axes (see <a href="isometric-grid-maths.html">grid maths</a>). In <code><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/kitchen.json">examples/<wbr>kitchen.json</a></code> the table starts at (2, 2) and covers 1.8 x 0.9 m, and that chair, <code>dining-chair_ne</code>, starts at (2.25, 2.95) and covers 0.45 x 0.45 m. At the nearest corner u + v is therefore 6.7 for the table and 6.1 for the chair.</p>
+<p>Moving the sort point does not solve it. Take a bench 3 m long with two identical stools, one behind its right end and one in front of its left end:</p>
+<div class="pair"><figure><img src="../img/order_one_point.svg" width="380" height="210" alt="A long bench is drawn third and covers part of the top and right side of the stool in front of its left end" loading="lazy"><figcaption><strong>Wrong:</strong> front stool, back stool, bench.</figcaption></figure><figure><img src="../img/order_footprints.svg" width="380" height="210" alt="The same bench is drawn second, after the stool behind its right end and before the stool in front of its left end" loading="lazy"><figcaption><strong>Right:</strong> back stool, bench, front stool.</figcaption></figure></div>
+<p>The numbers show the order of drawing. The back stool has to come first and the front stool last. But the back stool is lower on screen than the front stool, whichever point of the stool you measure. Sorting by one point per piece can never give that order.</p>
+
+<h2>Compare footprints</h2>
+<p>Use the rectangle each piece covers on the floor. Two rectangles that do not overlap are apart along <code>u</code>, along <code>v</code>, or both. If <code>a</code> ends before <code>b</code> starts on an axis, <code>a</code> is behind on that axis. <code>EPS</code> is a small tolerance, because 0.1 + 0.2 is not exactly 0.3 in floating point:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/draw_order.mjs">examples/js/draw_order.mjs</a></figcaption><pre tabindex="0"><code>// A piece is { id, u0, v0, u1, v1 }: its footprint in metres.
+// u1 and v1 are the edges nearest the viewer.
+const EPS = 1e-6;   // tolerance for pieces that touch
+
+// true when a has to be drawn before b.
+function isBehind(a, b) {
+  const backU = a.u1 &lt;= b.u0 + EPS;   // a ends before b starts along u
+  const backV = a.v1 &lt;= b.v0 + EPS;   // a ends before b starts along v
+  const frontU = b.u1 &lt;= a.u0 + EPS;
+  const frontV = b.v1 &lt;= a.v0 + EPS;
+  // behind on one axis, in front on the other: side by side, order is free
+  return (backU &amp;&amp; !frontV) || (backV &amp;&amp; !frontU);
+}</code></pre></figure>
+<p>If <code>a</code> is behind on one axis and in front on the other, the two are side by side on screen and either order is fine.</p>
+
+<h2>Sort</h2>
+<p>"Behind" only relates pairs, so an ordinary <code>sort()</code> with this test as its comparator is not safe. Such a sort needs ties to carry over (if A ties with B and B with C, then A ties with C), and side-by-side pieces do not work that way. Use a topological sort. Before drawing a piece, draw everything behind it:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/draw_order.mjs">examples/js/draw_order.mjs</a></figcaption><pre tabindex="0"><code>function drawOrder(pieces) {
+  pieces.forEach((a, i) =&gt; {
+    for (const b of pieces.slice(i + 1))
+      if (overlaps(a, b)) throw new Error(`footprints overlap: ${a.id} and ${b.id}`);
+  });
+  const order = [];
+  const state = new Map();            // undefined, "open" or "done"
+  const visit = (p) =&gt; {
+    if (state.get(p) === "done") return;
+    if (state.get(p) === "open") throw new Error(`no draw order around ${p.id}`);
+    state.set(p, "open");
+    for (const q of pieces) if (q !== p &amp;&amp; isBehind(q, p)) visit(q);
+    state.set(p, "done");
+    order.push(p);
+  };
+  pieces.forEach(visit);
+  return order;
+}</code></pre></figure>
+<p>The check at the top uses the opposite of "apart on some axis":</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/draw_order.mjs">examples/js/draw_order.mjs</a></figcaption><pre tabindex="0"><code>function overlaps(a, b) {
+  return a.u0 &lt; b.u1 - EPS &amp;&amp; b.u0 &lt; a.u1 - EPS
+    &amp;&amp; a.v0 &lt; b.v1 - EPS &amp;&amp; b.v0 &lt; a.v1 - EPS;
+}</code></pre></figure>
+<p>All this compares every pair, which is fine for one room. For a large map, sort each room or chunk on its own, and sort again only when something moves.</p>
+<p>The test <code><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/examples.test.mjs">examples/<wbr>js/<wbr>examples.test.mjs</a></code> builds 20,000 random rooms of up to 12 pieces. The footprint order existed and was correct in all of them. Sorting by the near corner got at least one pair that shares screen columns wrong in 12,986 of them.</p>
+
+<h2>What it needs from you</h2>
+<ul>
+<li><strong>Footprints must not overlap.</strong> The pair test says nothing about two rectangles that overlap, so <code>drawOrder</code> looks for them first and throws an error that names both pieces. Use the same rectangles for collision.</li>
+<li><strong>Things on top of other things are not sorted.</strong> Make the lamp a child of its table and draw it right after the table.</li>
+<li><strong>Flat things go first.</strong> Draw back walls, floor, then rugs, and sort only what stands on the floor.</li>
+<li><strong>Long L-shaped pieces need two boxes.</strong> Split the sprite, or a chair in the corner of the L has no place in the order.</li>
+</ul>
+
+<h2>When <span class="nb">y-sort</span> is enough</h2>
+<p>If all pieces have the same square footprint, y-sort by the near corner gives the same order as the footprint test. A forest of 1 x 1 trees or a crowd of characters does not need any of this.</p>
+
+<p class="next">In the browser: <a href="../tools/isometric-draw-order-checker.html">Draw order checker</a></p>
+<p class="next">Next guide: <a href="isometric-sprite-pivot.html">Sprite pivot, anchor and origin on isometric furniture</a></p>
+<aside class="card" aria-label="Free set">
+<a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
+<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
+</aside>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+</footer>
+</body>
+</html>

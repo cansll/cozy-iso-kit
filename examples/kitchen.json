@@ -1,0 +1,42 @@
+{
+  "note": "The kitchen of the free set. [sprite, u, v]: u and v are the footprint corner farthest from the viewer, in metres.",
+  "size": [5, 4],
+  "floor": "floor-cream-checker_sw",
+  "walls": [
+    ["wall-corner-cap_sw", -0.15, -0.15],
+    ["wall-sage-plain_sw", 0, -0.15],
+    ["wall-sage-plain_sw", 1, -0.15],
+    ["wall-sage-window_sw", 2, -0.15],
+    ["wall-sage-plain_sw", 3, -0.15],
+    ["wall-sage-plain_sw", 4, -0.15],
+    ["wall-sage-plain_se", -0.15, 0],
+    ["wall-sage-plain_se", -0.15, 1],
+    ["wall-sage-plain_se", -0.15, 2],
+    ["wall-sage-plain_se", -0.15, 3]
+  ],
+  "wall_details": [
+    ["wall-end_sw", 5, -0.15],
+    ["wall-end_se", -0.15, 4]
+  ],
+  "rugs": [],
+  "furniture": [
+    ["tall-pantry-cabinet_sw", 0, 0],
+    ["cooker-with-oven_sw", 0.9, 0],
+    ["kitchen-counter-with-sink_sw", 1.5, 0],
+    ["fridge_sw", 3.3, 0],
+    ["sideboard_se", 0, 2.1],
+    ["dining-table-for-six_sw", 2, 2],
+    ["dining-chair_sw", 2.25, 1.5],
+    ["dining-chair_sw", 3.1, 1.5],
+    ["dining-chair_ne", 2.25, 2.95],
+    ["dining-chair_ne", 3.1, 2.95],
+    ["dining-chair_se", 1.5, 2.225],
+    ["dining-chair_nw", 3.85, 2.225]
+  ],
+  "props": [
+    ["kettle_sw", 1.08, 0.18, "cooker-with-oven_sw", 40],
+    ["toaster_sw", 1.65, 0.15, "kitchen-counter-with-sink_sw", 39],
+    ["fruit-bowl_sw", 0.12, 2.75, "sideboard_se", 38],
+    ["water-jug-with-glasses_sw", 2.8, 2.3, "dining-table-for-six_sw", 33]
+  ]
+}

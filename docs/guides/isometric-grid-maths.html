@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Isometric 2:1 grid maths: tiles to pixels and back | Cozy Iso Kit</title>
+<meta name="description" content="Convert floor tiles to screen pixels and mouse clicks to tiles on an 80 x 40 px isometric grid, with the rounding mistake that breaks tile picking.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/guides/isometric-grid-maths.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Isometric 2:1 grid maths: tiles to pixels and back">
+<meta property="og:description" content="Convert floor tiles to screen pixels and mouse clicks to tiles on an 80 x 40 px isometric grid, with the rounding mistake that breaks tile picking.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/guides/isometric-grid-maths.html">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Isometric 2:1 grid maths: tiles to pixels and back", "description": "Convert floor tiles to screen pixels and mouse clicks to tiles on an 80 x 40 px isometric grid, with the rounding mistake that breaks tile picking.", "url": "https://cansll.github.io/cozy-iso-kit/guides/isometric-grid-maths.html", "mainEntityOfPage": "https://cansll.github.io/cozy-iso-kit/guides/isometric-grid-maths.html", "inLanguage": "en", "image": "https://cansll.github.io/cozy-iso-kit/img/og.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}, "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="crumb"><a href="index.html">Guides</a></p>
+<h1>Isometric 2:1 grid maths: tiles to pixels and back</h1>
+<p>You need two conversions: from a floor tile to the pixel where it is drawn, and from a mouse click back to the tile under it. This guide derives both for a tile of 80 x 40 px. Change the two constants for any other 2:1 size.</p>
+<figure><img src="../img/grid.svg" width="480" height="272" alt="Diagram of a 4 by 4 isometric floor. The u axis runs down and to the right, the v axis down and to the left. Point (3, 1) is at x 80, y 80 and point (1, 3) at x minus 80, y 80. Tile (2, 1) is highlighted." loading="lazy"><figcaption>Floor axes on screen. Tile (2, 1) is the diamond between floor points (2, 1) and (3, 2).</figcaption></figure>
+
+<h2>Tile to screen</h2>
+<p>Call the floor axes <code>u</code> and <code>v</code>, so they do not get mixed up with screen <code>x</code> and <code>y</code>. One step along <code>u</code> moves half a tile width right and half a tile height down. One step along <code>v</code> moves half a width left and half a height down. Add the two:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/iso.mjs">examples/js/iso.mjs</a></figcaption><pre tabindex="0"><code>const TILE_W = 80;
+const TILE_H = 40;
+
+// origin is the screen position of floor point (0, 0).
+function toScreen(u, v, origin = { x: 0, y: 0 }) {
+  return {
+    x: origin.x + (u - v) * TILE_W / 2,
+    y: origin.y + (u + v) * TILE_H / 2,
+  };
+}</code></pre></figure>
+<p>The result is the <em>back</em> corner of tile (u, v), the top of its diamond. The middle of the tile is at (u + 0.5, v + 0.5), which is 20 px lower.</p>
+
+<h2>Screen to tile</h2>
+<p>Undo the two halvings and you have <code>u - v</code> and <code>u + v</code>. Half their sum is <code>u</code>, half their difference is <code>v</code>:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/iso.mjs">examples/js/iso.mjs</a></figcaption><pre tabindex="0"><code>function toFloor(x, y, origin = { x: 0, y: 0 }) {
+  const a = (x - origin.x) / (TILE_W / 2);   // u - v
+  const b = (y - origin.y) / (TILE_H / 2);   // u + v
+  return { u: (a + b) / 2, v: (b - a) / 2 };
+}</code></pre></figure>
+<p>That is an exact point on the floor. To get a tile, round both numbers down:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/iso.mjs">examples/js/iso.mjs</a></figcaption><pre tabindex="0"><code>function tileAt(x, y, origin = { x: 0, y: 0 }) {
+  const { u, v } = toFloor(x, y, origin);
+  return { i: Math.floor(u), j: Math.floor(v) };
+}</code></pre></figure>
+<p><strong>Use floor, not truncation.</strong> The pixel (-30, 5) is at u = -0.25, v = 0.5. It lies outside the room, on tile (-1, 0). Casting to an integer turns -0.25 into 0, so clicks just outside the back wall would select tiles inside the room. In GDScript use <code>floori()</code>, in C# <code>Mathf.FloorToInt</code>, not a cast.</p>
+
+<h2>With a camera</h2>
+<p>If the view is scrolled and zoomed, undo that first. Here <code>camera</code> is the world point at the top left of the window:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/iso.mjs">examples/js/iso.mjs</a></figcaption><pre tabindex="0"><code>// Mouse position inside a scrolled and zoomed view to a tile.
+function tileUnderMouse(mouse, camera, zoom, origin) {
+  return tileAt(mouse.x / zoom + camera.x, mouse.y / zoom + camera.y, origin);
+}</code></pre></figure>
+<p>With the camera at (0, 50) and a zoom of 2, a click at (160, 60) is world point (80, 80), which is tile (3, 1).</p>
+
+<h2>How large is the room on screen?</h2>
+<p>A floor of nU x nV tiles is as wide as it is long and deep together:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/iso.mjs">examples/js/iso.mjs</a></figcaption><pre tabindex="0"><code>// Size of an nU x nV floor, and the origin that puts its top left on (0, 0).
+function floorBox(nU, nV) {
+  return {
+    width: (nU + nV) * TILE_W / 2,
+    height: (nU + nV) * TILE_H / 2,
+    origin: { x: nV * TILE_W / 2, y: 0 },
+  };
+}</code></pre></figure>
+<p>A 4 x 5 floor needs 360 x 180 px, with the back corner 200 px from the left. Add the wall height on top.</p>
+
+<h2>Positions between tiles</h2>
+<p>Furniture rarely fills whole tiles. On this grid, positions in steps of 0.05 tile always land on whole pixels: 0.05 along one axis is 2 px across and 1 px down. With 1 tile = 1 metre, that is a 5 cm grid. Finer steps give half pixels, so round once, at the end.</p>
+
+<h2>Is 2:1 really isometric?</h2>
+<p>Not strictly. In a true isometric view the camera looks down at 35.26° and floor edges run at 30° on screen. A 2:1 tile is twice as wide as it is high, which means a camera elevation of 30° (sin 30° = 0.5) and edges at 26.57°. Pixel art uses 2:1 because the edge is a clean line: two pixels across, one down. If you render 3D models for a 2:1 grid, use an orthographic camera turned 45° and raised 30° above the floor.</p>
+
+<p class="next">In the browser: <a href="../tools/isometric-grid-converter.html">Isometric grid converter</a></p>
+<p class="next">Next guide: <a href="isometric-draw-order.html">Isometric draw order: why y-sort fails on long furniture</a></p>
+<aside class="card" aria-label="Free set">
+<a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
+<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
+</aside>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+</footer>
+</body>
+</html>

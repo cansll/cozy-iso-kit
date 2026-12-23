@@ -1,0 +1,33 @@
+# Cozy Iso Kit
+
+> Guides with tested code for 2:1 isometric rooms (draw order, Godot 4, Phaser, PixiJS, pygame, Tiled), browser tools and a free pixel-art set.
+
+The code in the guides is taken from example files that are run and checked. The one exception is the import script for Unity, which has not been run in Unity. Grid: 80 x 40 px diamonds, 1 tile = 1 metre.
+
+## Guides
+
+- [Isometric 2:1 grid maths: tiles to pixels and back](https://cansll.github.io/cozy-iso-kit/guides/isometric-grid-maths.html): Convert floor tiles to screen pixels and mouse clicks to tiles on an 80 x 40 px isometric grid, with the rounding mistake that breaks tile picking.
+- [Isometric draw order: why y-sort fails on long furniture](https://cansll.github.io/cozy-iso-kit/guides/isometric-draw-order.html): Y-sort puts a dining table over the chair in front of it. Compare footprints instead: a short test and a topological sort for pieces that do not overlap.
+- [Sprite pivot, anchor and origin on isometric furniture](https://cansll.github.io/cozy-iso-kit/guides/isometric-sprite-pivot.html): What a pivot is, which point of an isometric sprite to use, values for Unity, Godot, Phaser, PixiJS and pygame, Tiled's offset, and a Unity script for all sprites.
+- [Placing isometric furniture sprites in Godot 4](https://cansll.github.io/cozy-iso-kit/guides/isometric-sprites-in-godot-4.html): Set the anchor of a Sprite2D to its floor corner, place it by footprint in metres, line it up with an isometric TileMapLayer and order it without Y Sort.
+- [Isometric furniture in Phaser 3: origin, depth and a walker](https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-phaser-3.html): Place isometric sprites by their floor corner with setDisplayOrigin, set depth from footprints instead of y, and let a marker walk between sofa and table.
+- [Isometric furniture in PixiJS: anchor, zIndex and dragging](https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-pixijs.html): Put isometric sprites on the floor in PixiJS 8, order them with zIndex from their footprints, and drag them on a 5 cm grid without overlaps.
+- [Isometric rooms in pygame: where to blit, in what order, what to cache](https://cansll.github.io/cozy-iso-kit/guides/isometric-rooms-in-pygame.html): Blit isometric furniture in pygame by its floor corner, sort it by footprint so a marker can walk between the furniture, and keep walls and floor on one surface.
+- [Isometric furniture in Tiled: image collections and tile offsets](https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-tiled.html): Why isometric furniture lands beside its tile in Tiled, and two ways to fix it: a drawing offset per tileset, or a position formula for tile objects.
+- [Designing a readable isometric room](https://cansll.github.io/cozy-iso-kit/guides/readable-isometric-room.html): Lay out an isometric room players can read: which walls to leave out, what a front wall hides, clear door lanes, and how to measure the floor that stays visible.
+- [Characters behind walls and in doorways in isometric rooms](https://cansll.github.io/cozy-iso-kit/guides/isometric-characters-behind-walls.html): Find out which wall hides an isometric character, fade only that metre, and split a doorway into posts and lintel so that walking through it draws correctly.
+
+## Tools
+
+- [Isometric grid converter](https://cansll.github.io/cozy-iso-kit/tools/isometric-grid-converter.html): Pick a tile size, convert isometric tiles to screen pixels and back, and copy the matching grid settings for Godot 4, Tiled and Phaser.
+- [Sprite anchor finder](https://cansll.github.io/cozy-iso-kit/tools/sprite-anchor-finder.html): Load a PNG, mark its floor corner and footprint on a 2:1 grid, and copy pack.json, GDScript or Phaser code. The picture stays in your browser.
+- [Draw order checker](https://cansll.github.io/cozy-iso-kit/tools/isometric-draw-order-checker.html): Enter the footprints of your furniture to see the correct back to front order and every pair of pieces that y-sort draws the wrong way round.
+
+## Code
+
+- [Code repository](https://github.com/cansll/cozy-iso-kit): the example files (JavaScript, a Godot 4 project, rooms for Phaser, PixiJS and pygame, a Tiled script in Python) and the two sample rooms as JSON, under the MIT License.
+
+## Sprites
+
+- [Free living room and kitchen set](https://cansll.itch.io/cozy-iso-furniture-free): 32 objects, 75 PNG sprites, pack.json with anchors and footprints. Its licence allows use in commercial and non-commercial games and does not allow redistributing the files.
+- [Cozy Iso Furniture](https://cansll.itch.io/ternkiln-cozy-iso-furniture): the paid pack the free set comes from, 189 objects.

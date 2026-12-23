@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Guides to isometric rooms | Cozy Iso Kit</title>
+<meta name="description" content="Ten guides with code: isometric grid maths, draw order, sprite pivots, rooms in Godot 4, Phaser, PixiJS, pygame and Tiled, readable layouts, characters behind walls.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/guides/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Guides to isometric rooms">
+<meta property="og:description" content="Ten guides with code: isometric grid maths, draw order, sprite pivots, rooms in Godot 4, Phaser, PixiJS, pygame and Tiled, readable layouts, characters behind walls.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/guides/">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html" aria-current="page">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<h1>Guides to isometric rooms</h1>
+<p>All of them use one grid: an 80 x 40 px floor diamond that stands for 1 x 1 metre. The first three hold for any engine, the next five are each for one tool, and the last two are about the room itself.</p>
+<ol class="guides"><li><h2><a href="../guides/isometric-grid-maths.html">Isometric 2:1 grid maths: tiles to pixels and back</a></h2><p>Convert floor tiles to screen pixels and mouse clicks to tiles on an 80 x 40 px isometric grid, with the rounding mistake that breaks tile picking.</p></li><li><h2><a href="../guides/isometric-draw-order.html">Isometric draw order: why <span class="nb">y-sort</span> fails on long furniture</a></h2><p>Y-sort puts a dining table over the chair in front of it. Compare footprints instead: a short test and a topological sort for pieces that do not overlap.</p></li><li><h2><a href="../guides/isometric-sprite-pivot.html">Sprite pivot, anchor and origin on isometric furniture</a></h2><p>What a pivot is, which point of an isometric sprite to use, values for Unity, Godot, Phaser, PixiJS and pygame, Tiled&#x27;s offset, and a Unity script for all sprites.</p></li><li><h2><a href="../guides/isometric-sprites-in-godot-4.html">Placing isometric furniture sprites in Godot 4</a></h2><p>Set the anchor of a Sprite2D to its floor corner, place it by footprint in metres, line it up with an isometric TileMapLayer and order it without Y Sort.</p></li><li><h2><a href="../guides/isometric-furniture-in-phaser-3.html">Isometric furniture in Phaser 3: origin, depth and a walker</a></h2><p>Place isometric sprites by their floor corner with setDisplayOrigin, set depth from footprints instead of y, and let a marker walk between sofa and table.</p></li><li><h2><a href="../guides/isometric-furniture-in-pixijs.html">Isometric furniture in PixiJS: anchor, zIndex and dragging</a></h2><p>Put isometric sprites on the floor in PixiJS 8, order them with zIndex from their footprints, and drag them on a 5 cm grid without overlaps.</p></li><li><h2><a href="../guides/isometric-rooms-in-pygame.html">Isometric rooms in pygame: where to blit, in what order, what to cache</a></h2><p>Blit isometric furniture in pygame by its floor corner, sort it by footprint so a marker can walk between the furniture, and keep walls and floor on one surface.</p></li><li><h2><a href="../guides/isometric-furniture-in-tiled.html">Isometric furniture in Tiled: image collections and tile offsets</a></h2><p>Why isometric furniture lands beside its tile in Tiled, and two ways to fix it: a drawing offset per tileset, or a position formula for tile objects.</p></li><li><h2><a href="../guides/readable-isometric-room.html">Designing a readable isometric room</a></h2><p>Lay out an isometric room players can read: which walls to leave out, what a front wall hides, clear door lanes, and how to measure the floor that stays visible.</p></li><li><h2><a href="../guides/isometric-characters-behind-walls.html">Characters behind walls and in doorways in isometric rooms</a></h2><p>Find out which wall hides an isometric character, fade only that metre, and split a doorway into posts and lintel so that walking through it draws correctly.</p></li></ol>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+</footer>
+</body>
+</html>

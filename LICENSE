@@ -1,0 +1,50 @@
+Cozy Iso Kit
+
+Two licences apply in this repository. Read which part you are using.
+
+
+1. CODE: MIT License
+   Applies to the files in examples/, to the CSS and JavaScript in docs/, to the HTML markup of the pages in docs/, and
+   to the code shown in code blocks in those pages and in README.md. The guide texts and other prose around that code
+   are under part 2.
+
+Copyright (c) 2026 Ternkiln Studio
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+2. TEXT AND PICTURES: all rights reserved
+   Applies to the guide texts and other prose in docs/ and in README.md, and to the pictures in docs/img/. The pictures
+   show pixel art of Cozy Iso Furniture. You may link to the texts and pictures and quote them with a link. You may not
+   cut sprites out of the pictures or use them as game assets.
+
+   The font in docs/fonts/ is Silkscreen, under the SIL Open Font License; see docs/fonts/Silkscreen-OFL.txt.
+
+
+THE FREE SPRITE SET IS NOT IN THIS REPOSITORY
+
+The sprites and pack.json are a separate download with their own licence:
+https://cansll.itch.io/cozy-iso-furniture-free
+
+That licence (LICENSE.txt in the download) says, among other things:
+
+   1. You may use the files in this free set, as they are or modified, in commercial and non-commercial games, including
+      games you sell, and in the trailers, screenshots and store pages of those games.
+   2. You may modify the files in any way for use in those games.
+   3. You may not resell, redistribute, sublicense or share the files themselves, original or modified, whether alone,
+      as part of another asset pack, tileset, template or library, or through any marketplace or download site. Shipping
+      them inside a compiled or packaged game is allowed; making them available as standalone files is not.
+
+So do not commit the sprites to a public fork. The .gitignore of this repository leaves out the folder iso_set/, where
+the Godot example expects them.

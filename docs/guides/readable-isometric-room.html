@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Designing a readable isometric room | Cozy Iso Kit</title>
+<meta name="description" content="Lay out an isometric room players can read: which walls to leave out, what a front wall hides, clear door lanes, and how to measure the floor that stays visible.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/guides/readable-isometric-room.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Designing a readable isometric room">
+<meta property="og:description" content="Lay out an isometric room players can read: which walls to leave out, what a front wall hides, clear door lanes, and how to measure the floor that stays visible.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/guides/readable-isometric-room.html">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Designing a readable isometric room", "description": "Lay out an isometric room players can read: which walls to leave out, what a front wall hides, clear door lanes, and how to measure the floor that stays visible.", "url": "https://cansll.github.io/cozy-iso-kit/guides/readable-isometric-room.html", "mainEntityOfPage": "https://cansll.github.io/cozy-iso-kit/guides/readable-isometric-room.html", "inLanguage": "en", "image": "https://cansll.github.io/cozy-iso-kit/img/kitchen.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}, "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="crumb"><a href="index.html">Guides</a></p>
+<h1>Designing a readable isometric room</h1>
+<p>An isometric room is seen from one corner and never turns. Anything a wall or a wardrobe hides stays hidden. Start from a plan, then make three checks, each with a number you can compute.</p>
+<figure><img src="../img/kitchen.png" width="800" height="636" alt="Isometric pixel-art kitchen: pantry, cooker, counter with sink and fridge along the right back wall, sideboard on the left back wall, a dining table with six chairs in the middle" loading="lazy"><figcaption>The kitchen of the free set, 5 x 4 m. The plan below is the same room.</figcaption></figure>
+
+<h2>1. Start with a plan</h2>
+<p>Draw the room from above with real sizes. Tall pieces go along the two back walls, low pieces in the middle, and nothing tall near the two front edges.</p>
+<figure><img src="../img/plan.svg" width="454" height="392" alt="Floor plan of the kitchen. Pantry, cooker, counter and fridge stand along the right back wall, the sideboard along the left back wall, the table with six chairs in the middle. Two square metres are marked as clear: at the end of the right wall and on the second tile of the left wall." loading="lazy"><figcaption>Plan of the kitchen in metres. Green: a clear metre in front of the wall, where a door can go.</figcaption></figure>
+
+<h2>2. Leave out the front walls, or cut them down</h2>
+<p>A wall on a front edge hides the floor behind it. On an 80 x 40 grid the hidden strip is the wall's height in pixels divided by 40:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/room_check.mjs">examples/js/room_check.mjs</a></figcaption><pre tabindex="0"><code>const TILE_H = 40;   // px, height of a floor tile on screen
+
+// A wall on a front edge hides the floor behind it for this many metres.
+function hiddenDepth(wallHeightPx) {
+  return wallHeightPx / TILE_H;
+}
+
+// Pixels hidden at the foot of a piece that stands `metres` behind that wall.
+function hiddenFoot(wallHeightPx, metres) {
+  return Math.max(0, wallHeightPx - metres * TILE_H);
+}</code></pre></figure>
+<div class="pair"><figure><img src="../img/front_wall_full.svg" width="380" height="240" alt="A wall of 104 px on the front left edge covers 2.6 of the 4 metres of floor behind it" loading="lazy"><figcaption>A full wall, 104 px like the walls of the free set, hides 2.6 m of floor.</figcaption></figure><figure><img src="../img/front_wall_half.svg" width="380" height="240" alt="A wall of 40 px on the front left edge covers 1 of the 4 metres of floor behind it" loading="lazy"><figcaption>A half wall of 40 px hides 1 m.</figcaption></figure></div>
+<p>The shaded floor is what you cannot see. In a 4 m room the full wall hides more than half of the depth. So leave the front open, or use a half wall where you need to show a boundary, such as between a kitchen and a living room. A piece standing directly behind a 40 px half wall loses the lowest 40 px of its sprite. Keep low tables a metre away, and let a tall shelf stand there if its foot may be hidden.</p>
+
+<h2>3. Keep door lanes clear</h2>
+<p>A door needs free floor in front. One clear metre is easy to test with footprints:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/room_check.mjs">examples/js/room_check.mjs</a></figcaption><pre tabindex="0"><code>const EPS = 1e-6;   // tolerance for pieces that touch
+
+// Pieces that stand in a lane. Boxes are { u0, v0, u1, v1 } in metres.
+function inLane(pieces, lane) {
+  return pieces.filter((p) =&gt; p.u0 &lt; lane.u1 - EPS &amp;&amp; lane.u0 &lt; p.u1 - EPS
+    &amp;&amp; p.v0 &lt; lane.v1 - EPS &amp;&amp; lane.v0 &lt; p.v1 - EPS);
+}
+
+// Wall tiles with a clear metre in front, where a door can go.
+function doorSpots([nU, nV], pieces) {
+  const spots = [];
+  const clear = (u, v) =&gt;
+    !inLane(pieces, { u0: u, v0: v, u1: u + 1, v1: v + 1 }).length;
+  for (let i = 0; i &lt; nU; i++)
+    if (clear(i, 0)) spots.push({ wall: "right", tile: i });
+  for (let j = 0; j &lt; nV; j++)
+    if (clear(0, j)) spots.push({ wall: "left", tile: j });
+  return spots;
+}</code></pre></figure>
+<p>For the kitchen this finds two places: the last tile of the right wall and the second tile of the left wall. For the <a href="../index.html">living room</a> it finds none. Its back walls are full, so you enter it from the open front.</p>
+<p>A door you can reach is only useful if you can go on from there. A flood fill with the size of your character tells you whether furniture cuts the room in two:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/js/room_check.mjs">examples/js/room_check.mjs</a></figcaption><pre tabindex="0"><code>// Flood fill on a 10 cm grid with a square body.
+// Returns the share of the free spots that can be reached from `start`,
+// a floor point { u, v }.
+function reachable([nU, nV], pieces, start, body = 0.5) {
+  const n = Math.round(nU * 10), m = Math.round(nV * 10), h = body / 2;
+  const free = (i, j) =&gt; {
+    const u = i / 10, v = j / 10;
+    return u - h &gt; -EPS &amp;&amp; v - h &gt; -EPS &amp;&amp; u + h &lt; nU + EPS &amp;&amp; v + h &lt; nV + EPS
+      &amp;&amp; !inLane(pieces, { u0: u - h, v0: v - h, u1: u + h, v1: v + h }).length;
+  };
+  const key = (i, j) =&gt; i * (m + 1) + j;
+  const first = [Math.round(start.u * 10), Math.round(start.v * 10)];
+  if (!free(...first)) return { free: 0, reached: 0, share: 0 };
+  const seen = new Set([key(...first)]);
+  const queue = [first];
+  while (queue.length) {
+    const [i, j] = queue.pop();
+    for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+      if (!free(a, b) || seen.has(key(a, b))) continue;
+      seen.add(key(a, b));
+      queue.push([a, b]);
+    }
+  }
+  let all = 0;
+  for (let i = 0; i &lt;= n; i++) {
+    for (let j = 0; j &lt;= m; j++) if (free(i, j)) all++;
+  }
+  return { free: all, reached: seen.size, share: seen.size / all };
+}</code></pre></figure>
+<p>With a body 50 cm wide, all of the free floor in both sample rooms can be reached from the front corner. One command tests the door lanes and the walking space of a room file. It needs Node.js, a copy of the <a href="https://github.com/cansll/cozy-iso-kit">code repository</a> to run in, and the path of the unpacked free set:</p>
+<p class="formula">node examples/<wbr>js/<wbr>room_check.mjs examples/<wbr>kitchen.json path/<wbr>to/<wbr>free_set/<wbr>pack.json</p>
+
+<h2>4. Look at how much floor is left</h2>
+<p>Visible floor is what tells the eye where things stand. Count it: draw the floor in one flat colour no sprite uses, draw the room over it, and count the pixels that still have that colour.</p>
+<div class="pair"><figure><img src="../img/living_room_floor.png" width="440" height="338" alt="The living room in grey with the visible floor in orange" loading="lazy"><figcaption>Living room, 8 pieces and a rug: 56% of the floor is visible.</figcaption></figure><figure><img src="../img/kitchen_floor.png" width="400" height="318" alt="The kitchen in grey with the visible floor in orange" loading="lazy"><figcaption>Kitchen, 12 pieces: 56% of the floor is visible.</figcaption></figure></div>
+<p>It is a coincidence that both rooms show the same share. These are measurements of two rooms, not a rule. The number is useful for comparing your own rooms: if one of them is far below the others, take something out or make the room larger. Tall pieces cost the most, because a sprite hides the floor behind it as well as the floor under it.</p>
+
+<h2>Order of work</h2>
+<ol>
+<li>Decide what the room is for and list only the pieces that belong to it.</li>
+<li>Put the tall ones on the back walls and mark the door lanes.</li>
+<li>Place the main group (table and chairs, sofa and coffee table) with space to walk around it.</li>
+<li>Run the checks, then add small props on top of furniture, where they take no floor.</li>
+</ol>
+
+<p class="next">Next guide: <a href="isometric-characters-behind-walls.html">Characters behind walls and in doorways in isometric rooms</a></p>
+<aside class="card" aria-label="Free set">
+<a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
+<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
+</aside>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+</footer>
+</body>
+</html>

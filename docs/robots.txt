@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cansll.github.io/cozy-iso-kit/sitemap.xml

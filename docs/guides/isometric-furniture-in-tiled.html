@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Isometric furniture in Tiled: image collections and tile offsets | Cozy Iso Kit</title>
+<meta name="description" content="Why isometric furniture lands beside its tile in Tiled, and two ways to fix it: a drawing offset per tileset, or a position formula for tile objects.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-tiled.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Isometric furniture in Tiled: image collections and tile offsets">
+<meta property="og:description" content="Why isometric furniture lands beside its tile in Tiled, and two ways to fix it: a drawing offset per tileset, or a position formula for tile objects.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-tiled.html">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Isometric furniture in Tiled: image collections and tile offsets", "description": "Why isometric furniture lands beside its tile in Tiled, and two ways to fix it: a drawing offset per tileset, or a position formula for tile objects.", "url": "https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-tiled.html", "mainEntityOfPage": "https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-tiled.html", "inLanguage": "en", "image": "https://cansll.github.io/cozy-iso-kit/img/tiled_offsets.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}, "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="crumb"><a href="index.html">Guides</a></p>
+<h1>Isometric furniture in Tiled: image collections and tile offsets</h1>
+<p>You make an isometric map, add your furniture as a tileset, stamp a sofa, and it lands beside the tile you clicked. Tiled does not know where the sofa touches the floor. There are two ways to tell it, one for tile layers and one for object layers.</p>
+
+<h2>Map and tileset</h2>
+<ol>
+<li>New map: orientation <strong>Isometric</strong>, tile size <strong>80 x 40 px</strong>.</li>
+<li>New tileset: type <strong>Collection of Images</strong>, because every sprite has its own size. Add the PNG files.</li>
+</ol>
+<p>By default Tiled draws a tile object in an isometric map with the <em>bottom centre</em> of its image on the object's position. Furniture has its floor corner somewhere else:</p>
+<figure><img src="../img/tiled_offsets.png" width="1095" height="378" alt="A bookshelf, a sofa and a potted plant. On each, a red dot marks the anchor and a blue square the bottom centre of the image. Measured horizontally, they are 10.5 px apart on the bookshelf, 25 px on the sofa and 1 px on the plant." loading="lazy"><figcaption>Red dot: anchor, the floor corner nearest the viewer. Blue square: bottom centre of the image. The gap differs from sprite to sprite.</figcaption></figure>
+<p>The tileset's <strong>Object Alignment</strong> and <strong>Drawing Offset</strong> can shift the image, but both belong to the tileset, not to single tiles (<a href="https://doc.mapeditor.org/en/stable/manual/editing-tilesets/">Tiled manual</a>). One setting cannot fit a sofa and a plant.</p>
+
+<h2>Walls and floors: one tileset per offset</h2>
+<p>Room pieces repeat, so you want to paint them on a tile layer. Tiled puts the bottom left of the image at the bottom left of the cell's bounding box. This drawing offset moves the anchor to the cell's bottom corner:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/tiled/make_tiled.py">examples/tiled/make_tiled.py</a></figcaption><pre tabindex="0"><code>TILE_W, TILE_H = 80, 40
+
+
+# view: the entry of a sprite in pack.json, with w, h, anchor_x and anchor_y
+def tile_layer_offset(view):
+    """Tile layers: drawing offset that puts the anchor on the cell's bottom corner."""
+    return TILE_W // 2 - view["anchor_x"], view["h"] - view["anchor_y"]
+
+
+def object_position(view, u, v):
+    """Object layers: position of a sprite whose anchor is at floor point (u, v)."""
+    # dx, dy: from the anchor to the bottom centre of the image
+    dx = view["w"] / 2 - view["anchor_x"]
+    dy = view["h"] - view["anchor_y"]
+    return TILE_H * u + dx / 2 + dy, TILE_H * v - dx / 2 + dy</code></pre></figure>
+<p>Sprites that need the same offset can share a tileset. The <a href="https://cansll.itch.io/cozy-iso-furniture-free">free set</a>'s 17 room kit sprites need 9 tilesets: the plain wall <code>wall-cream-plain_sw</code>, whose image is 127 px high with its anchor at (40, 127), needs (0, 0), and its mirror view with the anchor at (5, 127) needs (35, 0).</p>
+
+<h2>Furniture: a formula for tile objects</h2>
+<p>Furniture stands between tiles, so it belongs on an object layer. Tiled stores the position of an object on an isometric map along the floor axes, 40 units per tile. The function <code>object_position</code> above starts from the floor point where the anchor should be and corrects for the gap to the bottom centre.</p>
+<p>For the sofa <code>three-seat-sofa_sw</code> (122 x 94 px, anchor 86, 93) the gap is dx = -25, dy = 1. The example map keeps 3 empty tiles behind the room on both axes, so that the back walls stand inside the map. The sofa's anchor, at (3.55, 0.9) in the room, is therefore at (6.55, 3.9) on the map, and the object goes to x = 40 * 6.55 - 12.5 + 1 = 250.5 and y = 40 * 3.9 + 12.5 + 1 = 169.5.</p>
+<p>A piece raised by 22 px, such as a teapot on a table, gets 22 less on both x and y: moving back along both axes is moving straight up on screen.</p>
+
+<h2>Draw order</h2>
+<p>By default an object layer sorts its objects by their y on the map (<code>draworder="topdown"</code>). On an isometric map that is one floor axis, not the height on screen. It is still one number per object, with the problems the <a href="isometric-draw-order.html">draw order guide</a> describes. Set <strong>Drawing Order</strong> to <strong>Manual</strong> (<code>draworder="index"</code>) and Tiled draws the objects in list order. Put the back wall layer below the floor layer, then rugs, then furniture.</p>
+
+<h2>Let a script do it</h2>
+<p>Typing offsets for 75 sprites is no fun. The script <code><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/tiled/make_tiled.py">examples/<wbr>tiled/<wbr>make_tiled.py</a></code> reads <code>pack.json</code> and writes the tilesets, with anchor and footprint as tile properties, and the living room as a map. It needs Python 3 and nothing else. Run it in a copy of the <a href="https://github.com/cansll/cozy-iso-kit">code repository</a>, with the path of the unpacked free set:</p>
+<p class="formula">python3 examples/<wbr>tiled/<wbr>make_tiled.py path/<wbr>to/<wbr>free_set</p>
+<p>Then open <code>path/<wbr>to/<wbr>free_set/<wbr>tiled/<wbr>living_room.tmx</code> in Tiled. To check the offsets, the map was drawn with <code>tmxrasterizer</code> from Tiled 1.8.2 and compared with the room computed from <code>pack.json</code>: both pictures are the same, pixel for pixel.</p>
+
+<p class="next">In the browser: <a href="../tools/isometric-grid-converter.html">Isometric grid converter</a>, <a href="../tools/sprite-anchor-finder.html">Sprite anchor finder</a></p>
+<p class="next">Next guide: <a href="readable-isometric-room.html">Designing a readable isometric room</a></p>
+<aside class="card" aria-label="Free set">
+<a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
+<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
+</aside>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+</footer>
+</body>
+</html>

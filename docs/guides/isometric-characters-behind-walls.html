@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Characters behind walls and in doorways in isometric rooms | Cozy Iso Kit</title>
+<meta name="description" content="Find out which wall hides an isometric character, fade only that metre, and split a doorway into posts and lintel so that walking through it draws correctly.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/guides/isometric-characters-behind-walls.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Characters behind walls and in doorways in isometric rooms">
+<meta property="og:description" content="Find out which wall hides an isometric character, fade only that metre, and split a doorway into posts and lintel so that walking through it draws correctly.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/guides/isometric-characters-behind-walls.html">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Characters behind walls and in doorways in isometric rooms", "description": "Find out which wall hides an isometric character, fade only that metre, and split a doorway into posts and lintel so that walking through it draws correctly.", "url": "https://cansll.github.io/cozy-iso-kit/guides/isometric-characters-behind-walls.html", "mainEntityOfPage": "https://cansll.github.io/cozy-iso-kit/guides/isometric-characters-behind-walls.html", "inLanguage": "en", "image": "https://cansll.github.io/cozy-iso-kit/img/doorway_three.svg", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}, "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="crumb"><a href="index.html">Guides</a></p>
+<h1>Characters behind walls and in doorways in isometric rooms</h1>
+<p>The camera in these rooms never turns, so a wall between the player and the camera hides the player for good. There are two separate problems here. One is the doorway, where the draw order itself breaks. The other is the wall, where the order is right and the player still sees nothing.</p>
+
+<h2>First, avoid it</h2>
+<p>The cheapest fix is a room without the wall. Leave out the two front walls or cut them down; the guide on <a href="readable-isometric-room.html">readable rooms</a> shows how much floor a wall hides. What remains are walls between two rooms, and those have doors.</p>
+
+<h2>A doorway is three pieces</h2>
+<p>Draw a wall with a hole as one image, and somebody in the hole has no place in the draw order. The post on the left is behind them and the post on the right is in front. One image cannot be both:</p>
+<div class="pair"><figure><img src="../img/doorway_one.svg" width="380" height="264" alt="A blue box stands half inside a doorway. It is drawn over the right post, although it stands behind it." loading="lazy"><figcaption><strong>Wrong:</strong> one wall image, drawn before the walker. The walker covers the right post.</figcaption></figure><figure><img src="../img/doorway_three.svg" width="380" height="264" alt="The same scene, with the right post drawn over the blue box and the left post behind it" loading="lazy"><figcaption><strong>Right:</strong> left post, walker, lintel, right post.</figcaption></figure></div>
+<p>So cut the wall at the sides of the opening. Boxes have a height in pixels here, because the lintel hangs above the floor. This is for a wall along <code>u</code>; for one along <code>v</code>, swap the two axes:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/phaser/see_through.mjs">examples/phaser/see_through.mjs</a></figcaption><pre tabindex="0"><code>// Cuts a doorway into a wall that runs along u: two posts and the lintel above.
+// `from` and `to` are the sides of the opening in metres, `clear` its height in px.
+function doorway(wall, from, to, clear) {
+  return [
+    { ...wall, id: `${wall.id} left post`, u1: from },
+    { ...wall, id: `${wall.id} right post`, u0: to },
+    { ...wall, id: `${wall.id} lintel`, u0: from, u1: to, z0: clear },
+  ];
+}</code></pre></figure>
+<p>The two posts are ordinary pieces and sort by footprint. The lintel is not: somebody in the doorway stands <em>under</em> it, on the same piece of floor. Add the height as a third axis, and compare only boxes that share a pixel on screen:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/phaser/see_through.mjs">examples/phaser/see_through.mjs</a></figcaption><pre tabindex="0"><code>const EPS = 1e-6;    // tolerance for boxes that touch
+
+// true when a has to be drawn before b.
+// near and far: the shortest and the longest step towards the viewer, in metres,
+// that leads from a point of a to a point of b. Without such a step the boxes
+// share no pixel, and their order is free.
+function isBehindOrBelow(a, b) {
+  const near = Math.max(b.u0 - a.u1, b.v0 - a.v1, (b.z0 - a.z1) / RISE);
+  const far = Math.min(b.u1 - a.u0, b.v1 - a.v0, (b.z1 - a.z0) / RISE);
+  return near &gt; -EPS &amp;&amp; far - near &gt; EPS;
+}
+
+// Throws an error if boxes hide one another in a circle.
+function boxOrder(boxes) {
+  const order = [];
+  const state = new Map();            // undefined, "open" or "done"
+  const visit = (p) =&gt; {
+    if (state.get(p) === "done") return;
+    if (state.get(p) === "open") throw new Error(`no draw order around ${p.id}`);
+    state.set(p, "open");
+    for (const q of boxes) if (q !== p &amp;&amp; isBehindOrBelow(q, p)) visit(q);
+    state.set(p, "done");
+    order.push(p);
+  };
+  boxes.forEach(visit);
+  return order;
+}</code></pre></figure>
+<p>This is the sort from the <a href="isometric-draw-order.html">draw order guide</a> for boxes with a height. <code>RISE</code> is 40: a point one metre nearer along both floor axes and 40 px higher falls on the same pixel, as the next section shows. The sort also takes care of a lamp on a table, if the lamp's box starts at the height of the table top. A door leaf is one more thin box: along the wall when closed, across it when open.</p>
+<p>Do not leave out the check for a shared pixel. Take a desk, a wall shelf, and a cupboard that stands beside the shelf and behind the desk. Compared by position alone, the desk is below the shelf, the shelf is behind the cupboard, and the cupboard is behind the desk. That is a circle, although the picture is easy to draw: the shelf hangs so high that it covers no part of the desk.</p>
+<p>A real circle is rare, but it exists. Three boxes can each be covered in part by the next one: a character beside a low table, the table, and a wide cupboard hanging above it. Then no order is right, and <code>boxOrder</code> throws an error. Cut the cupboard in two at the end of the table and the circle is gone. If players arrange the rooms themselves, catch the error and keep the order of the last frame, so that the game does not stop.</p>
+
+<h2>Which wall is in the way?</h2>
+<p>Go from a point of the character straight towards the viewer. On an 80 x 40 grid that line has a simple form: one metre along both floor axes is 40 px down on screen, and 40 px of height bring it back to the same pixel. If the line passes through a box, the box hides the point:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/phaser/see_through.mjs">examples/phaser/see_through.mjs</a></figcaption><pre tabindex="0"><code>// A step of one metre along u and v towards the viewer is 40 px down on screen.
+// 40 px of height take it back up, so all points (u + t, v + t, z + 40 * t)
+// are the same pixel, and a larger t is nearer to the viewer.
+const RISE = 40;
+
+// true when the box covers the floor point (u, v) at height z.
+function hidesPoint(box, u, v, z) {
+  const enter = Math.max(box.u0 - u, box.v0 - v, (box.z0 - z) / RISE, 0);
+  const leave = Math.min(box.u1 - u, box.v1 - v, (box.z1 - z) / RISE);
+  return enter &lt; leave;
+}</code></pre></figure>
+<p>That is all the geometry there is. You do not need to read pixels or keep a second picture. Test a few points of the body and you know how much of it is hidden:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/phaser/see_through.mjs">examples/phaser/see_through.mjs</a></figcaption><pre tabindex="0"><code>// Nine points: left edge, middle and right edge of the walker as it is seen,
+// each near the feet, half way up and near the head.
+function bodyPoints(w) {
+  const h = w.z1 - w.z0;
+  const middle = [(w.u0 + w.u1) / 2, (w.v0 + w.v1) / 2];
+  return [[w.u0, w.v1], middle, [w.u1, w.v0]].flatMap(([u, v]) =&gt;
+    [0.1, 0.5, 0.9].map((k) =&gt; [u, v, w.z0 + h * k]));
+}
+
+// 0 when the walker is in full view, 1 when the boxes hide all nine points.
+function hiddenShare(boxes, walker) {
+  const points = bodyPoints(walker);
+  const hidden = points.filter((p) =&gt; boxes.some((box) =&gt; hidesPoint(box, ...p)));
+  return hidden.length / points.length;
+}</code></pre></figure>
+<p>For a character 70 px tall behind a wall of 104 px, this gives 100% when its middle is 0.3 m from the wall, 67% at 1.5 m, 33% at 2 m and nothing at 3 m.</p>
+
+<h2>Fade the metre, not the wall</h2>
+<p>If the whole wall fades, the player loses the shape of the room. Build walls in pieces of one metre and fade the ones in the way. Change the alpha over a few frames, or it flickers while the character walks along the wall:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/phaser/see_through.mjs">examples/phaser/see_through.mjs</a></figcaption><pre tabindex="0"><code>// Call it every frame. `alpha` is kept on each box; give it to its sprite.
+function fadeWalls(walls, walker, seconds) {
+  for (const wall of walls) {
+    const target = hiddenShare([wall], walker) &gt; 0 ? 0.3 : 1;
+    const step = 4 * seconds;                 // from solid to faded in about 0.2 s
+    const alpha = wall.alpha ?? 1;
+    wall.alpha = alpha &lt; target ? Math.min(target, alpha + step)
+      : Math.max(target, alpha - step);
+  }
+}</code></pre></figure>
+<p>The function only writes a number. Give it to <code>setAlpha</code> in Phaser, <code>alpha</code> in PixiJS, <code>modulate.a</code> in Godot or <code>set_alpha</code> in pygame, where the value goes from 0 to 255.</p>
+<p>Collision does not change: a faded wall is still a wall.</p>
+
+<h2>Or draw the character twice</h2>
+<p>Fading is wrong for a game about hiding, or where walls carry windows and pictures you want to keep. The other common way is a silhouette. Draw the room as usual, then draw the character once more on top of everything in one flat colour at about a third of its opacity, but only while <code>hiddenShare</code> is above one half. It costs one extra sprite and leaves the room alone. Its weak point is that it shows through every piece, even through a cupboard the character is only walking behind.</p>
+<ul>
+<li>Few walls, and the player should see the room behind: fade.</li>
+<li>Many objects, crowded scenes, several characters: silhouette.</li>
+<li>Whole buildings: take away the roof and the front walls while the player is inside.</li>
+</ul>
+
+<h2>Try it</h2>
+<p><code><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/phaser/doorway.html">examples/<wbr>phaser/<wbr>doorway.html</a></code> is a wall with a doorway, drawn as plain boxes, so it needs no sprites; it does load Phaser from a CDN. Start a web server in the root folder of the <a href="https://github.com/cansll/cozy-iso-kit">code repository</a> with <code>python3 -m http.server 8000 <span class="nb">--directory</span> examples</code>, open <strong>http://localhost:8000/phaser/<wbr>doorway.html</strong> and walk through with the arrow keys. The functions above are in <code><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/phaser/see_through.mjs">examples/<wbr>phaser/<wbr>see_through.mjs</a></code> and do not use Phaser. This command tests them:</p>
+<p class="formula">node examples/<wbr>phaser/<wbr>see_through.test.mjs</p>
+<p>It compares the line of sight with 20,000 random boxes, and the draw order with what is nearest to the viewer at 64,718 pixels, in 2,490 places of the character. It also sorts 2,000 random rooms with boxes at several heights; 4 of them contain a real circle and give the expected error.</p>
+
+<p class="next">In the browser: <a href="../tools/isometric-draw-order-checker.html">Draw order checker</a></p>
+<p class="next">Next guide: <a href="isometric-grid-maths.html">Isometric 2:1 grid maths: tiles to pixels and back</a></p>
+<aside class="card" aria-label="Free set">
+<a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
+<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
+</aside>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+</footer>
+</body>
+</html>

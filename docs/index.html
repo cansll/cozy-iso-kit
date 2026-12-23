@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Cozy Iso Kit: isometric room guides and a free furniture set</title>
+<meta name="description" content="Guides with tested code for 2:1 isometric rooms (draw order, Godot 4, Phaser, PixiJS, pygame, Tiled), browser tools and a free pixel-art set.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Cozy Iso Kit: isometric room guides and a free furniture set">
+<meta property="og:description" content="Guides with tested code for 2:1 isometric rooms (draw order, Godot 4, Phaser, PixiJS, pygame, Tiled), browser tools and a free pixel-art set.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Cozy Iso Kit", "url": "https://cansll.github.io/cozy-iso-kit/", "description": "Guides with tested code for 2:1 isometric rooms (draw order, Godot 4, Phaser, PixiJS, pygame, Tiled), browser tools and a free pixel-art set.", "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="guides/index.html">Guides</a></li><li><a href="tools/index.html">Tools</a></li><li><a href="index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<section class="lead">
+<div>
+<h1>Build isometric rooms that line up</h1>
+<p>Ten guides with tested code, tools that run in the browser and a free set of 32 pixel-art furniture and room pieces on one 80 x 40 px grid.</p>
+<p><a class="button" href="guides/index.html">Read the guides</a></p>
+</div>
+<figure><img src="img/living_room.png" width="880" height="676" alt="Isometric pixel-art living room: green sofa, red armchair, coffee table on a beige rug, brick fireplace between two bookshelves, floor lamp and a monstera" loading="lazy"><figcaption>The living room of the free set, 5 x 5 m. Its layout is <code><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/living_room.json">examples/<wbr>living_room.json</a></code>.</figcaption></figure>
+</section>
+
+<h2>Guides</h2>
+<p>Each guide answers one question. The code comes straight from example files that are run and checked against the free set. The one exception, an import script for Unity, says so in its guide.</p>
+<ol class="guides"><li><h3><a href="guides/isometric-grid-maths.html">Isometric 2:1 grid maths: tiles to pixels and back</a></h3><p>Convert floor tiles to screen pixels and mouse clicks to tiles on an 80 x 40 px isometric grid, with the rounding mistake that breaks tile picking.</p></li><li><h3><a href="guides/isometric-draw-order.html">Isometric draw order: why <span class="nb">y-sort</span> fails on long furniture</a></h3><p>Y-sort puts a dining table over the chair in front of it. Compare footprints instead: a short test and a topological sort for pieces that do not overlap.</p></li><li><h3><a href="guides/isometric-sprite-pivot.html">Sprite pivot, anchor and origin on isometric furniture</a></h3><p>What a pivot is, which point of an isometric sprite to use, values for Unity, Godot, Phaser, PixiJS and pygame, Tiled&#x27;s offset, and a Unity script for all sprites.</p></li><li><h3><a href="guides/isometric-sprites-in-godot-4.html">Placing isometric furniture sprites in Godot 4</a></h3><p>Set the anchor of a Sprite2D to its floor corner, place it by footprint in metres, line it up with an isometric TileMapLayer and order it without Y Sort.</p></li><li><h3><a href="guides/isometric-furniture-in-phaser-3.html">Isometric furniture in Phaser 3: origin, depth and a walker</a></h3><p>Place isometric sprites by their floor corner with setDisplayOrigin, set depth from footprints instead of y, and let a marker walk between sofa and table.</p></li><li><h3><a href="guides/isometric-furniture-in-pixijs.html">Isometric furniture in PixiJS: anchor, zIndex and dragging</a></h3><p>Put isometric sprites on the floor in PixiJS 8, order them with zIndex from their footprints, and drag them on a 5 cm grid without overlaps.</p></li><li><h3><a href="guides/isometric-rooms-in-pygame.html">Isometric rooms in pygame: where to blit, in what order, what to cache</a></h3><p>Blit isometric furniture in pygame by its floor corner, sort it by footprint so a marker can walk between the furniture, and keep walls and floor on one surface.</p></li><li><h3><a href="guides/isometric-furniture-in-tiled.html">Isometric furniture in Tiled: image collections and tile offsets</a></h3><p>Why isometric furniture lands beside its tile in Tiled, and two ways to fix it: a drawing offset per tileset, or a position formula for tile objects.</p></li><li><h3><a href="guides/readable-isometric-room.html">Designing a readable isometric room</a></h3><p>Lay out an isometric room players can read: which walls to leave out, what a front wall hides, clear door lanes, and how to measure the floor that stays visible.</p></li><li><h3><a href="guides/isometric-characters-behind-walls.html">Characters behind walls and in doorways in isometric rooms</a></h3><p>Find out which wall hides an isometric character, fade only that metre, and split a doorway into posts and lintel so that walking through it draws correctly.</p></li></ol>
+
+<h2>Tools</h2>
+<p>Free, in the browser, without an account.</p>
+<ul class="guides"><li><h3><a href="tools/isometric-grid-converter.html">Isometric grid converter</a></h3><p>Pick a tile size, convert isometric tiles to screen pixels and back, and copy the matching grid settings for Godot 4, Tiled and Phaser.</p></li><li><h3><a href="tools/sprite-anchor-finder.html">Sprite anchor finder</a></h3><p>Load a PNG, mark its floor corner and footprint on a 2:1 grid, and copy pack.json, GDScript or Phaser code. The picture stays in your browser.</p></li><li><h3><a href="tools/isometric-draw-order-checker.html">Draw order checker</a></h3><p>Enter the footprints of your furniture to see the correct back to front order and every pair of pieces that y-sort draws the wrong way round.</p></li></ul>
+
+
+<h2 id="free-set">Free set</h2>
+<p>A living room and a kitchen: 32 objects as 75 transparent PNG sprites, with <code>pack.json</code> for sizes, anchors and footprints.</p>
+<ul>
+<li><strong>12 furniture pieces</strong>, each in four views: tall bookshelf, brick fireplace, three-seat sofa, coffee table, armchair, tall pantry cabinet, cooker with oven, kitchen counter with sink, fridge, sideboard, dining table for six, dining chair.</li>
+<li><strong>10 props</strong>: plain beige rug 3 x 2 m, floor lamp with fabric shade, monstera in a clay pot, three candles on a plate, teapot with two cups on a tray, kettle, toaster, set of three storage jars, fruit bowl, water jug with glasses.</li>
+<li><strong>10 room kit pieces</strong>: plain walls and window walls in cream and sage, a wall clock, a kitchen shelf, two floors, a wall corner cap and wall ends.</li>
+</ul>
+<p>You may use the files in commercial and non-commercial games, changed or not. You may not share or resell the files themselves, which is why they are on itch.io and not in the <a href="https://github.com/cansll/cozy-iso-kit">code repository</a>.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get the free set on itch.io</a></p>
+
+<h2>Full packs</h2>
+<div class="packs">
+<div><h3><a href="https://cansll.itch.io/ternkiln-cozy-iso-furniture">Cozy Iso Furniture</a></h3><p>The pack the free set comes from: 189 objects, 406 sprites.</p></div>
+<div><h3><a href="https://cansll.itch.io/ternkiln-cozy-iso-office">Cozy Iso Office</a></h3><p>98 office objects on the same grid.</p></div>
+</div>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+</footer>
+</body>
+</html>

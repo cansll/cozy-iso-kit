@@ -1,0 +1,4 @@
+# the free set is not redistributed here; copy it in locally
+iso_set/
+.godot/
+__pycache__/

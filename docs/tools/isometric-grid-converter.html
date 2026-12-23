@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; script-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Isometric grid converter: tiles to pixels and back | Cozy Iso Kit</title>
+<meta name="description" content="Pick a tile size, convert isometric tiles to screen pixels and back, and copy the matching grid settings for Godot 4, Tiled and Phaser.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/tools/isometric-grid-converter.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Isometric grid converter: tiles to pixels and back">
+<meta property="og:description" content="Pick a tile size, convert isometric tiles to screen pixels and back, and copy the matching grid settings for Godot 4, Tiled and Phaser.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/tools/isometric-grid-converter.html">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../tools.css">
+<script type="module" src="../js/grid_page.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Isometric grid converter", "description": "Pick a tile size, convert isometric tiles to screen pixels and back, and copy the matching grid settings for Godot 4, Tiled and Phaser.", "url": "https://cansll.github.io/cozy-iso-kit/tools/isometric-grid-converter.html", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cozy Iso Kit", "item": "https://cansll.github.io/cozy-iso-kit/"}, {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://cansll.github.io/cozy-iso-kit/tools/"}, {"@type": "ListItem", "position": 3, "name": "Isometric grid converter", "item": "https://cansll.github.io/cozy-iso-kit/tools/isometric-grid-converter.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="crumb"><a href="index.html">Tools</a></p>
+<h1>Isometric grid converter: tiles to pixels and back</h1>
+<noscript><p><strong>This tool needs JavaScript, which is off in your browser.</strong></p></noscript>
+<p>Set the size of your floor tile. The converter shows where a tile lands on screen, which tile is under a pixel, and the settings that give the same grid in Godot 4, Tiled and Phaser.</p>
+<div id="grid-form" class="tool">
+<fieldset>
+<legend>Grid</legend>
+<div class="field wide"><label for="preset">Tile size</label><select id="preset">
+<option value="32x16">32 x 16</option><option value="64x32">64 x 32</option><option value="80x40" selected>80 x 40</option>
+<option value="96x48">96 x 48</option><option value="128x64">128 x 64</option><option value="256x128">256 x 128</option><option value="">Other</option>
+</select></div>
+<div class="field"><label for="w">Tile width, px</label><input id="w" type="number" inputmode="numeric" data-whole="1" min="2" max="1024" value="80"></div>
+<div class="field"><label for="h">Tile height, px</label><input id="h" type="number" inputmode="numeric" data-whole="1" min="2" max="1024" value="40"></div>
+<div class="field"><label for="nu">Tiles along u</label><input id="nu" type="number" inputmode="numeric" data-whole="1" min="1" max="64" value="4"></div>
+<div class="field"><label for="nv">Tiles along v</label><input id="nv" type="number" inputmode="numeric" data-whole="1" min="1" max="64" value="4"></div>
+<div class="field"><label for="ox">Origin x, px</label><input id="ox" type="number" step="any" min="-100000" max="100000" value="0"></div>
+<div class="field"><label for="oy">Origin y, px</label><input id="oy" type="number" step="any" min="-100000" max="100000" value="0"></div>
+</fieldset>
+<fieldset>
+<legend>Tile to pixel</legend>
+<div class="field"><label for="u">u</label><input id="u" type="number" step="any" min="-1000" max="1000" value="3"></div>
+<div class="field"><label for="v">v</label><input id="v" type="number" step="any" min="-1000" max="1000" value="1"></div>
+<output id="to-screen" for="u v w h ox oy"></output>
+</fieldset>
+<fieldset>
+<legend>Pixel to tile</legend>
+<div class="field"><label for="x">x</label><input id="x" type="number" step="any" min="-1000000" max="1000000" value="30"></div>
+<div class="field"><label for="y">y</label><input id="y" type="number" step="any" min="-1000000" max="1000000" value="70"></div>
+<output id="to-tile" for="x y w h ox oy"></output>
+</fieldset>
+<p id="problem" class="problem" role="status"></p>
+<svg id="grid-picture" class="plan" role="img" aria-label="The floor grid. The tile of the pixel fields is marked."></svg>
+<p class="hint">Click or tap the floor to put that pixel into the fields above. The dot is the origin.</p>
+<p id="facts"></p>
+</div>
+
+<h2>Settings for your engine</h2>
+<p>All three give the grid above: tile (0, 0) at the back, u to the lower right, v to the lower left.</p>
+<div class="out"><label for="godot">Godot 4, GDScript</label><button type="button" data-copy="godot">Copy</button><textarea id="godot" readonly spellcheck="false"></textarea></div>
+<p>In the editor these are the TileSet properties Tile Shape, Tile Layout and Tile Size. <code>TileMapLayer</code> needs Godot 4.3 or newer.</p>
+<div class="out"><label for="tiled">Tiled</label><button type="button" data-copy="tiled">Copy</button><textarea id="tiled" readonly spellcheck="false"></textarea></div>
+<div class="out"><label for="phaser">Phaser, in the create() method of a scene</label><button type="button" data-copy="phaser">Copy</button><textarea id="phaser" readonly spellcheck="false"></textarea></div>
+<p>Phaser's <code>worldToTileXY</code> counts from one tile height lower than <code>tileToWorldXY</code> on isometric maps, so the code adds the tile height before it asks for a tile. This was run in Phaser 3.90 and 4.3, the GDScript in Godot 4.6.3.</p>
+
+<h2>What u and v mean</h2>
+<p>A floor point is counted in tiles from the back corner of the floor. (3, 1) is the back corner of tile (3, 1), and (3.5, 1.5) is its middle. A pixel belongs to the tile you get by rounding both numbers down, even when they are negative.</p>
+
+<div class="next">
+<p>Guides:</p>
+<ul><li><a href="../guides/isometric-grid-maths.html">Isometric 2:1 grid maths: tiles to pixels and back</a></li><li><a href="../guides/isometric-sprites-in-godot-4.html">Placing isometric furniture sprites in Godot 4</a></li><li><a href="../guides/isometric-furniture-in-phaser-3.html">Isometric furniture in Phaser 3: origin, depth and a walker</a></li><li><a href="../guides/isometric-furniture-in-tiled.html">Isometric furniture in Tiled: image collections and tile offsets</a></li></ul>
+<p>More tools: <a href="sprite-anchor-finder.html">Sprite anchor finder</a>, <a href="isometric-draw-order-checker.html">Draw order checker</a></p>
+</div>
+<aside class="card" aria-label="Free set">
+<a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
+<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
+</aside>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies and no tracking. The tools run in your browser.</p>
+</footer>
+</body>
+</html>

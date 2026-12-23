@@ -1,0 +1,19 @@
+config_version=5
+
+[application]
+
+config/name="Isometric furniture example"
+run/main_scene="res://room.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=640
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.988, 0.941, 0.878, 1)

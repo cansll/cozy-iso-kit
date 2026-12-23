@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Isometric rooms in pygame: where to blit, in what order, what to cache | Cozy Iso Kit</title>
+<meta name="description" content="Blit isometric furniture in pygame by its floor corner, sort it by footprint so a marker can walk between the furniture, and keep walls and floor on one surface.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/guides/isometric-rooms-in-pygame.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Isometric rooms in pygame: where to blit, in what order, what to cache">
+<meta property="og:description" content="Blit isometric furniture in pygame by its floor corner, sort it by footprint so a marker can walk between the furniture, and keep walls and floor on one surface.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/guides/isometric-rooms-in-pygame.html">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Isometric rooms in pygame: where to blit, in what order, what to cache", "description": "Blit isometric furniture in pygame by its floor corner, sort it by footprint so a marker can walk between the furniture, and keep walls and floor on one surface.", "url": "https://cansll.github.io/cozy-iso-kit/guides/isometric-rooms-in-pygame.html", "mainEntityOfPage": "https://cansll.github.io/cozy-iso-kit/guides/isometric-rooms-in-pygame.html", "inLanguage": "en", "image": "https://cansll.github.io/cozy-iso-kit/img/living_room.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}, "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="crumb"><a href="index.html">Guides</a></p>
+<h1>Isometric rooms in pygame: where to blit, in what order, what to cache</h1>
+<p>pygame has no anchor, no depth and no scene. There is <code>blit</code>, and the last one wins. That makes an isometric room easy to reason about: work out a top left corner for each image, and make the blit calls in the right order.</p>
+<figure><img src="../img/living_room.png" width="880" height="676" alt="Isometric pixel-art living room with sofa, armchair, coffee table, fireplace, bookshelves, lamp and plant" loading="lazy"><figcaption>The room drawn by the script below, at twice its size.</figcaption></figure>
+<p>The script is <code><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pygame/room.py">examples/<wbr>pygame/<wbr>room.py</a></code>. It needs pygame or pygame-ce and the unpacked <a href="https://cansll.itch.io/cozy-iso-furniture-free">free set</a>. This command saves the room as a picture; run it in a copy of the <a href="https://github.com/cansll/cozy-iso-kit">code repository</a>:</p>
+<p class="formula">python3 examples/<wbr>pygame/<wbr>room.py path/<wbr>to/<wbr>free_set room.png</p>
+<p>Leave out <code>room.png</code> and you get a window with a marker to move with the arrow keys. The code boxes below are the whole script, in order.</p>
+
+<h2>Load the images</h2>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pygame/room.py">examples/pygame/room.py</a></figcaption><pre tabindex="0"><code>import json
+import os
+import sys
+from pathlib import Path
+
+import pygame
+
+SIZE = (480, 320)
+ORIGIN = (240, 113)    # screen position of floor point (0, 0)
+ZOOM = 2
+
+
+def load_views(free_set):
+    """'coffee-table_sw' -&gt; its entry in pack.json, with the loaded image."""
+    pack = json.loads((free_set / "pack.json").read_text(encoding="utf-8"))
+    views = {}
+    for item in pack["objects"]:
+        for facing, view in item["views"].items():
+            image = pygame.image.load(free_set / view["file"]).convert_alpha()
+            views[f"{item['id']}_{facing}"] = {**view, "image": image}
+    return views</code></pre></figure>
+<p><code>convert_alpha()</code> copies the image into a format that is quick to blit. It needs a display mode, so call <code>pygame.display.set_mode</code> first.</p>
+
+<h2>Where to blit</h2>
+<p>A tile of 80 x 40 px is one metre of floor:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pygame/room.py">examples/pygame/room.py</a></figcaption><pre tabindex="0"><code>def to_screen(u, v):
+    """Floor point in metres to pixels."""
+    return ORIGIN[0] + (u - v) * 40, ORIGIN[1] + (u + v) * 20</code></pre></figure>
+<p><code>blit</code> wants the top left corner of the image. What you know is where the piece stands. <code>pack.json</code> has the link between the two: the pixel of the image that lies on the footprint corner nearest the viewer. Subtract it from the position of that corner:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pygame/room.py">examples/pygame/room.py</a></figcaption><pre tabindex="0"><code>class Piece:
+    """An image and the floor it covers. (u, v) is the corner farthest from the viewer."""
+
+    def __init__(self, view, u, v, lift=0):
+        self.image = view["image"]
+        self.anchor = view["anchor_x"], view["anchor_y"] + lift
+        self.size = [cm / 100 for cm in view["footprint_cm"]]
+        self.props = []
+        self.move(u, v)
+
+    def move(self, u, v):
+        self.u0, self.v0 = u, v
+        self.u1, self.v1 = u + self.size[0], v + self.size[1]
+        x, y = to_screen(self.u1, self.v1)
+        self.topleft = round(x) - self.anchor[0], round(y) - self.anchor[1]
+
+    def blits(self):
+        """This piece, then what stands on it, as (image, position) pairs."""
+        return [(p.image, p.topleft) for p in (self, *self.props)]</code></pre></figure>
+<p>A prop on a table is raised by <code>lift</code>, the height of the table top in pixels, is kept in the table's <code>props</code> list and is drawn right after the table.</p>
+
+<h2>In what order</h2>
+<p>Sorting by <code>rect.bottom</code> is fine for trees and people. It fails for a long sofa with somebody at one end. Compare the floor that the pieces cover instead:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pygame/room.py">examples/pygame/room.py</a></figcaption><pre tabindex="0"><code>EPS = 1e-6    # tolerance for pieces that touch
+
+
+def overlaps(a, b):
+    return (a.u0 &lt; b.u1 - EPS and b.u0 &lt; a.u1 - EPS
+            and a.v0 &lt; b.v1 - EPS and b.v0 &lt; a.v1 - EPS)
+
+
+def is_behind(a, b):
+    """True when a has to be drawn before b."""
+    back_u, back_v = a.u1 &lt;= b.u0 + EPS, a.v1 &lt;= b.v0 + EPS
+    front_u, front_v = b.u1 &lt;= a.u0 + EPS, b.v1 &lt;= a.v0 + EPS
+    return (back_u and not front_v) or (back_v and not front_u)
+
+
+def draw_order(pieces):
+    """Back to front. Footprints that overlap have no right order: keep them apart."""
+    rest, order = list(pieces), []
+    while rest:
+        piece = next((p for p in rest
+                      if not any(is_behind(q, p) for q in rest if q is not p)), None)
+        if piece is None:
+            raise ValueError("no draw order")
+        rest.remove(piece)
+        order.append(piece)
+    return order</code></pre></figure>
+<p>The <a href="isometric-draw-order.html">draw order guide</a> explains the test. You cannot pass it to <code>sorted()</code> with <code>cmp_to_key</code>: pieces that stand side by side have no order between them, and a normal sort can then give a wrong result without telling you.</p>
+<p><code>pygame.sprite.LayeredUpdates</code> does not do this for you. It draws by a layer number, and finding the right number is the problem.</p>
+
+<h2>What to cache</h2>
+<p>Nothing in this room ever goes behind a wall, the floor or the rug. So draw them once:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pygame/room.py">examples/pygame/room.py</a></figcaption><pre tabindex="0"><code>def make_background(views, room):
+    """Walls, floor and rug on one surface: nothing ever goes behind them."""
+    background = pygame.Surface(SIZE).convert()
+    background.fill("#fcf0e0")
+    n_u, n_v = room["size"]
+    floor = [[room["floor"], u, v] for u in range(n_u) for v in range(n_v)]
+    for key, u, v in room["walls"] + room["wall_details"] + floor + room["rugs"]:
+        background.blits(Piece(views[key], u, v).blits())
+    return background</code></pre></figure>
+<p>That turns 40 images into one. On the machine that runs our tests, the 40 took less than 1 ms per frame and the single surface less than 0.1 ms. For one small room you will not notice. On a large map you will, so cut the ground into pieces of about the size of the window and draw those that are in view.</p>
+<p>Do not cache the furniture that way. As soon as a character can stand behind the sofa and in front of the bookshelf, those two can no longer be one image.</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pygame/room.py">examples/pygame/room.py</a></figcaption><pre tabindex="0"><code>def make_furniture(views, room):
+    furniture = [Piece(views[key], u, v) for key, u, v in room["furniture"]]
+    names = [key for key, _, _ in room["furniture"]]
+    for key, u, v, on, lift in room["props"]:
+        furniture[names.index(on)].props.append(Piece(views[key], u, v, lift))
+    return furniture</code></pre></figure>
+
+<h2>A marker that walks</h2>
+<p>It is a piece like the others, with 40 x 40 cm of floor. The overlap test that keeps the order valid also stops it at the furniture:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pygame/room.py">examples/pygame/room.py</a></figcaption><pre tabindex="0"><code>def make_marker():
+    """Stands in for your character: 40 x 40 cm of floor, the feet in the middle."""
+    image = pygame.Surface((16, 56)).convert()
+    image.fill("#3a5f8a")
+    # The corner nearest the viewer is 8 px below the feet, so the anchor is too.
+    view = {"image": image, "footprint_cm": [40, 40],
+            "anchor_x": 8, "anchor_y": 56 + 8}
+    return Piece(view, 3.2, 4)
+
+
+def try_move(marker, u, v, pieces, room):
+    """Move unless a wall or a piece is in the way."""
+    old = marker.u0, marker.v0
+    marker.move(u, v)
+    if (u &lt; 0 or v &lt; 0 or marker.u1 &gt; room["size"][0] or marker.v1 &gt; room["size"][1]
+            or any(overlaps(marker, p) for p in pieces)):
+        marker.move(*old)
+        return False
+    return True</code></pre></figure>
+
+<h2>Draw a frame</h2>
+<p>With so few pieces you can sort in every frame. <code>blits</code> takes the whole list in one call:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pygame/room.py">examples/pygame/room.py</a></figcaption><pre tabindex="0"><code>def draw(screen, background, pieces):
+    screen.blit(background, (0, 0))
+    screen.blits([pair for piece in draw_order(pieces) for pair in piece.blits()])</code></pre></figure>
+<p>Draw at the original size and scale the finished frame. <code>pygame.transform.scale</code> repeats pixels, so the picture stays sharp; <code>smoothscale</code> would blur it.</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pygame/room.py">examples/pygame/room.py</a></figcaption><pre tabindex="0"><code>def main():
+    free_set = Path(sys.argv[1])
+    room_file = Path(__file__).parent.parent / "living_room.json"
+    room = json.loads(room_file.read_text(encoding="utf-8"))
+    picture = sys.argv[2] if len(sys.argv) &gt; 2 else None
+    if picture:
+        os.environ["SDL_VIDEODRIVER"] = "dummy"    # no window, works without a screen
+    pygame.init()
+    window = pygame.display.set_mode((SIZE[0] * ZOOM, SIZE[1] * ZOOM))
+    views = load_views(free_set)
+    background = make_background(views, room)
+    furniture = make_furniture(views, room)
+    canvas = pygame.Surface(SIZE).convert()
+
+    if picture:
+        draw(canvas, background, furniture)
+        pygame.image.save(canvas, picture)
+        print(f"wrote {picture}, {SIZE[0]} x {SIZE[1]} px")
+        return
+
+    marker, clock = make_marker(), pygame.time.Clock()
+    while not any(e.type == pygame.QUIT for e in pygame.event.get()):
+        seconds = clock.tick(60) / 1000
+        keys = pygame.key.get_pressed()
+        right = keys[pygame.K_RIGHT] - keys[pygame.K_LEFT]
+        down = keys[pygame.K_DOWN] - keys[pygame.K_UP]
+        if right or down:
+            step = 1.6 * seconds / pygame.Vector2(down + right, down - right).length()
+            u = marker.u0 + (down + right) * step
+            v = marker.v0 + (down - right) * step
+            (try_move(marker, u, v, furniture, room)
+             or try_move(marker, u, marker.v0, furniture, room)
+             or try_move(marker, marker.u0, v, furniture, room))
+        draw(canvas, background, [*furniture, marker])
+        pygame.transform.scale(canvas, window.get_size(), window)
+        pygame.display.flip()
+
+
+if __name__ == "__main__":
+    main()</code></pre></figure>
+<p>The arrow keys follow the screen: right is one step along u and one back along v. If the way is blocked, the marker tries each axis alone and slides along the furniture.</p>
+<p>The room and 89 places of the marker were compared with a reference picture, pixel by pixel, in pygame 2.6.1 and in pygame-ce 2.5.8.</p>
+
+<p class="next">In the browser: <a href="../tools/sprite-anchor-finder.html">Sprite anchor finder</a>, <a href="../tools/isometric-draw-order-checker.html">Draw order checker</a></p>
+<p class="next">Next guide: <a href="isometric-furniture-in-tiled.html">Isometric furniture in Tiled: image collections and tile offsets</a></p>
+<aside class="card" aria-label="Free set">
+<a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
+<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
+</aside>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+</footer>
+</body>
+</html>

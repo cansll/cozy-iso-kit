@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Sprite pivot, anchor and origin on isometric furniture | Cozy Iso Kit</title>
+<meta name="description" content="What a pivot is, which point of an isometric sprite to use, values for Unity, Godot, Phaser, PixiJS and pygame, Tiled&#x27;s offset, and a Unity script for all sprites.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/guides/isometric-sprite-pivot.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Sprite pivot, anchor and origin on isometric furniture">
+<meta property="og:description" content="What a pivot is, which point of an isometric sprite to use, values for Unity, Godot, Phaser, PixiJS and pygame, Tiled&#x27;s offset, and a Unity script for all sprites.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/guides/isometric-sprite-pivot.html">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Sprite pivot, anchor and origin on isometric furniture", "description": "What a pivot is, which point of an isometric sprite to use, values for Unity, Godot, Phaser, PixiJS and pygame, Tiled's offset, and a Unity script for all sprites.", "url": "https://cansll.github.io/cozy-iso-kit/guides/isometric-sprite-pivot.html", "mainEntityOfPage": "https://cansll.github.io/cozy-iso-kit/guides/isometric-sprite-pivot.html", "inLanguage": "en", "image": "https://cansll.github.io/cozy-iso-kit/img/anchor.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}, "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="crumb"><a href="index.html">Guides</a></p>
+<h1>Sprite pivot, anchor and origin on isometric furniture</h1>
+<p>The pivot is the one pixel of an image that lands on the position you give. Engines call it pivot, anchor, origin or offset, and count it from different corners. Unity, Godot and Phaser start with it in the middle of the image, PixiJS and pygame with the top left corner. For isometric furniture both are points in the air. The sofa then floats, or stands half a tile off.</p>
+<figure><img src="../img/anchor.png" width="960" height="490" alt="A coffee table sprite of 70 by 57 px. A red dot marks its anchor at pixel 43, 56, the floor corner nearest the viewer. The footprint runs 110 cm to the left and 60 cm to the right of it." loading="lazy"><figcaption>The values below are for this coffee table: 70 x 57 px, anchor at pixel (43, 56).</figcaption></figure>
+
+<h2>Which point?</h2>
+<p>It has to be a point on the floor that you can find for every piece. There are three candidates:</p>
+<ul>
+<li><strong>Bottom centre of the image.</strong> Easy to click in an editor, and right for a pillar or a square stool. A piece that is wider than deep has its lowest corner off centre: 8 px for the coffee table, 25 px for the sofa. Of the 58 furniture and prop sprites in the free set, 36 are off by more than 2 px.</li>
+<li><strong>Middle of the footprint.</strong> The natural point for characters and for anything that spins. But it lies inside the image, so you cannot see it, and long pieces need half tiles to line up with a wall.</li>
+<li><strong>Footprint corner nearest the viewer.</strong> The lowest point of a box, easy to check by eye, and always on the grid when the piece is. This is what the free set uses.</li>
+</ul>
+<figure><img src="../img/tiled_offsets.png" width="1095" height="378" alt="A bookshelf, a sofa and a potted plant. On each a blue square marks the middle of the bottom edge and a red dot the floor corner nearest the viewer. On the plant they almost meet, on the shelf and the sofa they are far apart." loading="lazy"><figcaption>Blue: bottom centre. Red: floor corner nearest the viewer.</figcaption></figure>
+<p>Any of them works if you store it with the image and use the same one everywhere. The trouble starts when a pivot is guessed by eye for each sprite.</p>
+
+<h2>The same point in six tools</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Pivot settings by tool">
+<table>
+<thead><tr><th scope="col">Tool</th><th scope="col">Setting</th><th scope="col">Counted from</th><th scope="col">Coffee table</th></tr></thead>
+<tbody>
+<tr><th scope="row">Unity</th><td>Pivot: Custom, normalized</td><td>bottom left, y up</td><td>0.6143, 0.0175</td></tr>
+<tr><th scope="row">Godot 4</th><td><code>centered = false</code> and <code>offset</code></td><td>top left, pixels, negative</td><td>-43, -56</td></tr>
+<tr><th scope="row">Phaser</th><td><code>setDisplayOrigin</code></td><td>top left, pixels</td><td>43, 56</td></tr>
+<tr><th scope="row">PixiJS</th><td><code>anchor</code></td><td>top left, normalized</td><td>0.6143, 0.9825</td></tr>
+<tr><th scope="row">pygame</th><td>none, subtract it before <code>blit</code></td><td>top left, pixels</td><td>x - 43, y - 56</td></tr>
+<tr><th scope="row">Tiled</th><td>Drawing Offset of the tileset</td><td>see the guide</td><td><a href="isometric-furniture-in-tiled.html">per group of sprites</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>Watch the direction of y. Unity counts from the bottom, the others from the top. A pivot copied from one to the other without <code>1 - y</code> hangs the piece by its top edge.</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/unity/pivots.py">examples/unity/pivots.py</a></figcaption><pre tabindex="0"><code>def pivot_from_top(view):
+    """Normalized x and y, y down: PixiJS anchor, Phaser origin."""
+    return view["anchor_x"] / view["w"], view["anchor_y"] / view["h"]</code></pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/unity/pivots.py">examples/unity/pivots.py</a></figcaption><pre tabindex="0"><code>def pivot_from_bottom(view):
+    """The same point with y up: Unity."""
+    x, y = pivot_from_top(view)
+    return x, 1 - y</code></pre></figure>
+<p>A normalized pivot is tied to the size of the image. If you trim empty borders, add an outline or pack an atlas with padding, the pixel stays easy to correct and the normalized value is simply wrong. Store pixels and divide at the end.</p>
+<p>If you want the middle of the footprint, for example to turn a piece on the spot, you can work it out from the same data. For the coffee table it is pixel (33, 39):</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/unity/pivots.py">examples/unity/pivots.py</a></figcaption><pre tabindex="0"><code>def footprint_middle(view):
+    """The pixel in the middle of the footprint, for pieces that turn on the spot."""
+    left, right = view["footprint_cm"]
+    return (view["anchor_x"] - (left - right) / 100 * 40 / 2,
+            view["anchor_y"] - (left + right) / 100 * 20 / 2)</code></pre></figure>
+
+<h2>Every view needs its own pivot</h2>
+<p>A sofa facing left and the same sofa facing right are two images. In the free set the first has its anchor at x = 86 of 122 px, the second at x = 35 of 121 px. Swap the image and keep the pivot, and the sofa jumps by about 50 px. If furniture shifts when you turn it, look here first.</p>
+
+<h2>Unity: set all pivots from a script</h2>
+<p><strong>This part was not run.</strong> The importer below is written from the Unity 6 scripting reference. We have not tried it in a Unity editor, so test it on a copy of your project first. The Python script that makes its input was run.</p>
+<p>The script writes <code>pivots.json</code> into the folder of the free set, with one normalized pivot per sprite. Run it in a copy of the <a href="https://github.com/cansll/cozy-iso-kit">code repository</a>:</p>
+<p class="formula">python3 examples/<wbr>unity/<wbr>pivots.py path/<wbr>to/<wbr>free_set</p>
+<p>Copy <code>sprites/</code> and <code>pivots.json</code> to a folder named iso_set in Assets, and <code><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/unity/IsoPivotImporter.cs">examples/<wbr>unity/<wbr>IsoPivotImporter.cs</a></code> to Assets/Editor. Unity calls <a href="https://docs.unity.com/en-us/engine/6000.6/script-reference/unityeditor/assetpostprocessor"><code>OnPreprocessTexture</code></a> just before it imports a texture, which is the moment to set the pivot:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/unity/IsoPivotImporter.cs">examples/unity/IsoPivotImporter.cs</a></figcaption><pre tabindex="0"><code>using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+public class IsoPivotImporter : AssetPostprocessor
+{
+    const string Folder = "Assets/iso_set/";
+
+    [Serializable] class Entry { public string name; public float x; public float y; }
+    [Serializable] class Table { public Entry[] sprites; }
+
+    void OnPreprocessTexture()
+    {
+        if (!assetPath.StartsWith(Folder)) return;
+        string json = File.ReadAllText(Folder + "pivots.json");
+        var table = JsonUtility.FromJson&lt;Table&gt;(json);
+        string file = Path.GetFileNameWithoutExtension(assetPath);
+        Entry entry = table.sprites.FirstOrDefault(s =&gt; s.name == file);
+        if (entry == null) return;
+
+        var importer = (TextureImporter)assetImporter;
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = 80;    // one floor tile is one unit wide
+        importer.filterMode = FilterMode.Point;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+
+        var settings = new TextureImporterSettings();
+        importer.ReadTextureSettings(settings);
+        settings.spriteAlignment = (int)SpriteAlignment.Custom;
+        settings.spritePivot = new Vector2(entry.x, entry.y);
+        importer.SetTextureSettings(settings);
+    }
+}</code></pre></figure>
+
+<h2>A pivot is not a draw order</h2>
+<p>Unity can sort sprites by their pivot. According to its manual this takes two settings; we have not tried them in the editor:</p>
+<ol>
+<li>Set the <a href="https://docs.unity.com/en-us/engine/6000.6/manual/unity2d/sprite/sort-sprites/2d-renderer-sorting">Transparency Sort Mode</a> to Custom Axis and the axis to (0, 1, 0), because on this grid depth is the vertical position on screen: what is lower is nearer.</li>
+<li>Set <a href="https://docs.unity.com/en-us/engine/6000.6/manual/unity2d/sprite/sprite-renderer-reference">Sprite Sort Point</a> to Pivot on every Sprite Renderer. The other option, Center, sorts by the middle of the image, wherever the pivot is. The <a href="https://docs.unity3d.com/2022.3/Documentation/Manual/2DSorting.html">2022.3 manual</a> names Center as the default.</li>
+</ol>
+<p>The importer above cannot do the second step. It changes images, and the sort point belongs to the component in your scene or prefab.</p>
+<p>Y Sort in Godot sorts by the node position. Both engines then compare one point per sprite. That is enough for characters and small props, and it fails for long furniture, wherever you put the pivot. For those, compute the order from the footprints as in the <a href="isometric-draw-order.html">draw order guide</a>, and write it to <code>sortingOrder</code> in Unity.</p>
+
+<p class="next">In the browser: <a href="../tools/sprite-anchor-finder.html">Sprite anchor finder</a></p>
+<p class="next">Next guide: <a href="isometric-sprites-in-godot-4.html">Placing isometric furniture sprites in Godot 4</a></p>
+<aside class="card" aria-label="Free set">
+<a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
+<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
+</aside>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 240' width='380' height='240' role='img'>
+<title>A full wall of 104 px on the front left edge of a 4 x 4 m floor</title>
+<rect width='380' height='240' fill='#fcf0e0'/>
+<polygon points='190,42 233.2,63.6 190,85.2 146.8,63.6' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='146.8,63.6 190,85.2 146.8,106.8 103.6,85.2' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='103.6,85.2 146.8,106.8 103.6,128.4 60.4,106.8' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='60.4,106.8 103.6,128.4 60.4,150 17.2,128.4' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='233.2,63.6 276.4,85.2 233.2,106.8 190,85.2' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='190,85.2 233.2,106.8 190,128.4 146.8,106.8' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='146.8,106.8 190,128.4 146.8,150 103.6,128.4' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='103.6,128.4 146.8,150 103.6,171.6 60.4,150' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='276.4,85.2 319.6,106.8 276.4,128.4 233.2,106.8' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='233.2,106.8 276.4,128.4 233.2,150 190,128.4' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='190,128.4 233.2,150 190,171.6 146.8,150' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='146.8,150 190,171.6 146.8,193.2 103.6,171.6' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='319.6,106.8 362.8,128.4 319.6,150 276.4,128.4' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='276.4,128.4 319.6,150 276.4,171.6 233.2,150' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='233.2,150 276.4,171.6 233.2,193.2 190,171.6' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='190,171.6 233.2,193.2 190,214.8 146.8,193.2' fill='#fff8ec' stroke='#d8bd90' stroke-width='1' stroke-linejoin='round' />
+<polygon points='129.52,72.24 190,102.48 190,214.8 17.2,128.4' fill='#a84532' stroke='none' stroke-width='0' stroke-linejoin='round' fill-opacity='.45'/>
+<polygon points='17.2,128.4 190,214.8 190,102.48 17.2,16.08' fill='#e6d0a8' stroke='#3c2319' stroke-width='1.5' stroke-linejoin='round' fill-opacity='.55'/>
+</svg>

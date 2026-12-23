@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Isometric furniture in PixiJS: anchor, zIndex and dragging | Cozy Iso Kit</title>
+<meta name="description" content="Put isometric sprites on the floor in PixiJS 8, order them with zIndex from their footprints, and drag them on a 5 cm grid without overlaps.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-pixijs.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Isometric furniture in PixiJS: anchor, zIndex and dragging">
+<meta property="og:description" content="Put isometric sprites on the floor in PixiJS 8, order them with zIndex from their footprints, and drag them on a 5 cm grid without overlaps.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-pixijs.html">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Isometric furniture in PixiJS: anchor, zIndex and dragging", "description": "Put isometric sprites on the floor in PixiJS 8, order them with zIndex from their footprints, and drag them on a 5 cm grid without overlaps.", "url": "https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-pixijs.html", "mainEntityOfPage": "https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-pixijs.html", "inLanguage": "en", "image": "https://cansll.github.io/cozy-iso-kit/img/living_room.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}, "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="crumb"><a href="index.html">Guides</a></p>
+<h1>Isometric furniture in PixiJS: anchor, zIndex and dragging</h1>
+<p>PixiJS draws and handles the mouse, and leaves the rest to you. For a room you can rearrange, that leaves three questions: where the image goes, which piece is in front, and which piece the player clicked. This guide answers them for PixiJS 8.</p>
+<figure><img src="../img/living_room.png" width="880" height="676" alt="Isometric pixel-art living room with sofa, armchair, coffee table, fireplace, bookshelves, lamp and plant" loading="lazy"><figcaption>The room before you move anything. Every piece of furniture in it can be dragged.</figcaption></figure>
+
+<h2>Setup</h2>
+<p>Copy <code>sprites/</code> and <code>pack.json</code> of the <a href="https://cansll.itch.io/cozy-iso-furniture-free">free set</a> into a new folder <code>iso_set/</code> inside the examples folder of the <a href="https://github.com/cansll/cozy-iso-kit">code repository</a>. Then start a web server in the root folder of the repository with <code>python3 -m http.server 8000 <span class="nb">--directory</span> examples</code> and open <strong>http://localhost:8000/pixi/<wbr>room.html</strong>. The page loads PixiJS 8.24.0 from a CDN and <code><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pixi/room.mjs">examples/<wbr>pixi/<wbr>room.mjs</a></code>, which is shown here in full.</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pixi/room.mjs">examples/pixi/room.mjs</a></figcaption><pre tabindex="0"><code>import { Application, Assets, Container, Sprite, TextureSource } from "pixi.js";
+import { drawOrder, overlaps } from "../js/draw_order.mjs";
+import { toFloor, toScreen } from "../js/iso.mjs";
+
+const SET = "../iso_set/";
+TextureSource.defaultOptions.scaleMode = "nearest";   // before the first texture
+
+const app = new Application();
+await app.init({ width: 480, height: 320, background: "#fcf0e0" });
+document.body.append(app.canvas);
+
+const json = async (url) =&gt; (await fetch(url)).json();
+const [pack, room] = await Promise.all(
+  [json(`${SET}pack.json`), json("../living_room.json")]);
+
+// "coffee-table_sw" -&gt; its entry in pack.json, with the loaded texture
+const views = new Map();
+for (const object of pack.objects)
+  for (const [facing, view] of Object.entries(object.views))
+    views.set(`${object.id}_${facing}`, view);
+await Promise.all([...views.values()].map(async (view) =&gt; {
+  view.texture = await Assets.load(SET + view.file);
+}));</code></pre></figure>
+<p>The scale mode is <code>linear</code> unless you change it, and it has to be changed before the first texture is made.</p>
+
+<h2>Anchor and pivot are two different things</h2>
+<p>PixiJS has both, and both move the picture. <code>anchor</code> belongs to sprites and is a fraction of the image: 0 to 1, from the top left. <code>pivot</code> belongs to every container and is in pixels. For the floor corner of a sprite use the anchor, and divide:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pixi/room.mjs">examples/pixi/room.mjs</a></figcaption><pre tabindex="0"><code>function makeSprite(key) {
+  const view = views.get(key);
+  const sprite = new Sprite(view.texture);
+  sprite.label = key;      // read again for the hit area
+  // anchor is a fraction of the image, so divide the pixel by the image size
+  sprite.anchor.set(view.anchor_x / view.w, view.anchor_y / view.h);
+  return sprite;
+}</code></pre></figure>
+<p>An anchor may lie outside 0 to 1. The wall clock hangs above its floor point, so its anchor is more than four image heights down.</p>
+
+<h2>One container per piece</h2>
+<p>The container stands on the floor corner nearest the viewer. The sprite is its first child:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pixi/room.mjs">examples/pixi/room.mjs</a></figcaption><pre tabindex="0"><code>// A piece is a container at the floor corner nearest the viewer.
+// (u, v) is the corner farthest from the viewer.
+function put(layer, key, u, v) {
+  const [left, right] = views.get(key).footprint_cm;
+  const node = new Container();
+  node.addChild(makeSprite(key));
+  layer.addChild(node);
+  const piece = { id: key, node, du: left / 100, dv: right / 100 };
+  moveTo(piece, u, v);
+  return piece;
+}
+
+function moveTo(piece, u, v) {
+  Object.assign(piece, { u0: u, v0: v, u1: u + piece.du, v1: v + piece.dv });
+  const { x, y } = toScreen(piece.u1, piece.v1);
+  piece.node.position.set(Math.round(x), Math.round(y));
+}</code></pre></figure>
+<p>The container pays off for things that stand on other things. The teapot is a child of the table, so it moves with the table and is always drawn right after it:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pixi/room.mjs">examples/pixi/room.mjs</a></figcaption><pre tabindex="0"><code>// A prop is a child of the piece it stands on.
+// It moves with that piece and is drawn right after it.
+function putOn(piece, key, u, v, lift) {
+  const [left, right] = views.get(key).footprint_cm;
+  const { x, y } = toScreen(u + left / 100 - piece.u1, v + right / 100 - piece.v1);
+  const sprite = makeSprite(key);
+  sprite.position.set(Math.round(x), Math.round(y) - lift);
+  piece.node.addChild(sprite);
+}</code></pre></figure>
+
+<h2>zIndex compares siblings only</h2>
+<p>A <code>zIndex</code> orders the children of one parent. It cannot lift a sprite over the children of another container. So all pieces that can hide each other need the same parent, here <code>furniture</code>. Walls, floor and rug go into a layer of their own behind it:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pixi/room.mjs">examples/pixi/room.mjs</a></figcaption><pre tabindex="0"><code>const world = new Container({ x: 240, y: 113 });    // floor point (0, 0)
+const back = new Container(), furniture = new Container();
+world.addChild(back, furniture);
+app.stage.addChild(world);
+
+for (const [key, u, v] of [...room.walls, ...room.wall_details]) put(back, key, u, v);
+for (let u = 0; u &lt; room.size[0]; u++)
+  for (let v = 0; v &lt; room.size[1]; v++) put(back, room.floor, u, v);
+for (const [key, u, v] of room.rugs) put(back, key, u, v);
+
+const pieces = room.furniture.map(([key, u, v]) =&gt; put(furniture, key, u, v));
+for (const [key, u, v, on, lift] of room.props)
+  putOn(pieces.find((p) =&gt; p.id === on), key, u, v, lift);
+sortPieces();</code></pre></figure>
+<p>The value itself comes from the footprints. The <a href="isometric-draw-order.html">draw order guide</a> explains why the y position is not enough for a long sofa.</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pixi/room.mjs">examples/pixi/room.mjs</a></figcaption><pre tabindex="0"><code>function sortPieces() {
+  drawOrder(pieces).forEach((piece, i) =&gt; { piece.node.zIndex = i; });
+}</code></pre></figure>
+<p>You do not need to set <code>sortableChildren</code>: in version 8, giving a child a <code>zIndex</code> other than 0 turns it on.</p>
+
+<h2>Click the sofa, not its empty corner</h2>
+<p>PixiJS tests a click against the rectangle of the image. An isometric sprite leaves the corners of that rectangle empty, and behind an empty corner there is often another piece. Give every sprite a hit area that looks at the pixels. The teapot needs one too, or its empty corners pull the table along:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pixi/room.mjs">examples/pixi/room.mjs</a></figcaption><pre tabindex="0"><code>// Without this a click on the empty corner of an image would hit the piece.
+const canvas = new OffscreenCanvas(1, 1);
+const context = canvas.getContext("2d", { willReadFrequently: true });
+
+function visibleArea(key) {
+  const { w, h, anchor_x, anchor_y, texture } = views.get(key);
+  canvas.width = w;                         // setting a size also clears the canvas
+  canvas.height = h;
+  context.drawImage(texture.source.resource, 0, 0);
+  const { data } = context.getImageData(0, 0, w, h);
+  return {
+    contains(x, y) {                        // measured from the anchor
+      const i = Math.floor(x) + anchor_x, j = Math.floor(y) + anchor_y;
+      return i &gt;= 0 &amp;&amp; j &gt;= 0 &amp;&amp; i &lt; w &amp;&amp; j &lt; h &amp;&amp; data[(j * w + i) * 4 + 3] &gt; 0;
+    },
+  };
+}</code></pre></figure>
+<p>The image has to come from your own server or from one that allows cross-origin reading. Otherwise the browser does not let you read its pixels.</p>
+
+<h2>Drag along the floor</h2>
+<p>Do not add the mouse movement to the sprite. Turn the mouse position into a floor point, remember where on the piece it was grabbed, and move the footprint:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pixi/room.mjs">examples/pixi/room.mjs</a></figcaption><pre tabindex="0"><code>const snap = (metres) =&gt; Math.round(metres * 20) / 20;     // 5 cm, whole pixels
+
+let held = null;
+for (const piece of pieces) {
+  piece.node.eventMode = "static";
+  piece.node.cursor = "grab";
+  for (const sprite of piece.node.children) sprite.hitArea = visibleArea(sprite.label);
+  piece.node.on("pointerdown", (event) =&gt; {
+    const p = world.toLocal(event.global), at = toFloor(p.x, p.y);
+    held = { piece, du: piece.u0 - at.u, dv: piece.v0 - at.v };
+  });
+}
+
+app.stage.eventMode = "static";
+app.stage.hitArea = app.screen;
+app.stage.on("globalpointermove", (event) =&gt; {
+  if (!held) return;
+  const p = world.toLocal(event.global), at = toFloor(p.x, p.y);
+  tryMove(held.piece, snap(at.u + held.du), snap(at.v + held.dv));
+});
+for (const end of ["pointerup", "pointerupoutside"])
+  app.stage.on(end, () =&gt; { held = null; });</code></pre></figure>
+<p>The move event is <code>globalpointermove</code>, because <code>pointermove</code> fires only over the object itself. A snap of 5 cm keeps every piece on whole pixels.</p>
+<p>A move is allowed if the footprint stays in the room and overlaps no other footprint. That is also what the sort needs, since two overlapping pieces have no right order:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/pixi/room.mjs">examples/pixi/room.mjs</a></figcaption><pre tabindex="0"><code>// Moves a piece only if it stays in the room and off the other footprints.
+function tryMove(piece, u, v) {
+  const box = { u0: u, v0: v, u1: u + piece.du, v1: v + piece.dv };
+  const inside = u &gt;= 0 &amp;&amp; v &gt;= 0 &amp;&amp; box.u1 &lt;= room.size[0] &amp;&amp; box.v1 &lt;= room.size[1];
+  if (!inside || pieces.some((p) =&gt; p !== piece &amp;&amp; overlaps(p, box))) return false;
+  moveTo(piece, u, v);
+  sortPieces();
+  return true;
+}</code></pre></figure>
+<p>A piece that hits another one stops there and jumps to the next free place under the mouse.</p>
+<p>The example was tested in Chrome with real mouse events: dragging from an empty corner of the coffee table or of the teapot leaves the table where it is, and dragging the table top 40 room pixels left and 20 down (80 and 40 on the page, which shows the room at twice its size) moves it one metre along the floor. The pictures before and after are the same as a reference drawing, pixel by pixel.</p>
+
+<p class="next">In the browser: <a href="../tools/sprite-anchor-finder.html">Sprite anchor finder</a>, <a href="../tools/isometric-draw-order-checker.html">Draw order checker</a></p>
+<p class="next">Next guide: <a href="isometric-rooms-in-pygame.html">Isometric rooms in pygame: where to blit, in what order, what to cache</a></p>
+<aside class="card" aria-label="Free set">
+<a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
+<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
+</aside>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+</footer>
+</body>
+</html>

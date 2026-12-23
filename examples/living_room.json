@@ -1,0 +1,40 @@
+{
+  "note": "A living room from the free set. [sprite, u, v]: u and v are the footprint corner farthest from the viewer, in metres.",
+  "size": [5, 5],
+  "floor": "floor-honey-planks_sw",
+  "walls": [
+    ["wall-corner-cap_sw", -0.15, -0.15],
+    ["wall-cream-plain_sw", 0, -0.15],
+    ["wall-cream-plain_sw", 1, -0.15],
+    ["wall-cream-window_sw", 2, -0.15],
+    ["wall-cream-plain_sw", 3, -0.15],
+    ["wall-cream-plain_sw", 4, -0.15],
+    ["wall-cream-plain_se", -0.15, 0],
+    ["wall-cream-plain_se", -0.15, 1],
+    ["wall-cream-plain_se", -0.15, 2],
+    ["wall-cream-plain_se", -0.15, 3],
+    ["wall-cream-plain_se", -0.15, 4]
+  ],
+  "wall_details": [
+    ["wall-decor-clock_se", -0.15, 2],
+    ["wall-end_sw", 5, -0.15],
+    ["wall-end_se", -0.15, 5]
+  ],
+  "rugs": [
+    ["plain-beige-rug-3x2_sw", 1, 1.25]
+  ],
+  "furniture": [
+    ["armchair_nw", 3.95, 2.5],
+    ["coffee-table_sw", 1.95, 1.75],
+    ["three-seat-sofa_sw", 1.45, 0],
+    ["floor-lamp-with-fabric-shade_sw", 0.85, 0.1],
+    ["monstera-in-a-clay-pot_sw", 4.15, 0.1],
+    ["tall-bookshelf_se", 0, 3.35],
+    ["brick-fireplace_se", 0, 1.8],
+    ["tall-bookshelf_se", 0, 0.65]
+  ],
+  "props": [
+    ["three-candles-on-a-plate_sw", 0.15, 2.4, "brick-fireplace_se", 40],
+    ["teapot-with-two-cups-on-a-tray_sw", 2.35, 1.85, "coffee-table_sw", 22]
+  ]
+}

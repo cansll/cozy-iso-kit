@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Placing isometric furniture sprites in Godot 4 | Cozy Iso Kit</title>
+<meta name="description" content="Set the anchor of a Sprite2D to its floor corner, place it by footprint in metres, line it up with an isometric TileMapLayer and order it without Y Sort.">
+<link rel="canonical" href="https://cansll.github.io/cozy-iso-kit/guides/isometric-sprites-in-godot-4.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cozy Iso Kit">
+<meta property="og:title" content="Placing isometric furniture sprites in Godot 4">
+<meta property="og:description" content="Set the anchor of a Sprite2D to its floor corner, place it by footprint in metres, line it up with an isometric TileMapLayer and order it without Y Sort.">
+<meta property="og:url" content="https://cansll.github.io/cozy-iso-kit/guides/isometric-sprites-in-godot-4.html">
+<meta property="og:image" content="https://cansll.github.io/cozy-iso-kit/img/og.png">
+<meta property="og:image:width" content="1260">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="Cozy Iso Furniture free set: an isometric pixel-art living room">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Placing isometric furniture sprites in Godot 4", "description": "Set the anchor of a Sprite2D to its floor corner, place it by footprint in metres, line it up with an isometric TileMapLayer and order it without Y Sort.", "url": "https://cansll.github.io/cozy-iso-kit/guides/isometric-sprites-in-godot-4.html", "mainEntityOfPage": "https://cansll.github.io/cozy-iso-kit/guides/isometric-sprites-in-godot-4.html", "inLanguage": "en", "image": "https://cansll.github.io/cozy-iso-kit/img/anchor.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}, "publisher": {"@type": "Organization", "name": "Ternkiln Studio", "url": "https://cansll.itch.io"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="mark" href="../index.html">Cozy Iso Kit</a>
+<nav aria-label="Main"><ul><li><a href="../guides/index.html">Guides</a></li><li><a href="../tools/index.html">Tools</a></li><li><a href="../index.html#free-set">Free set</a></li><li><a href="https://github.com/cansll/cozy-iso-kit">Code on GitHub</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<p class="crumb"><a href="index.html">Guides</a></p>
+<h1>Placing isometric furniture sprites in Godot 4</h1>
+<p>A floor of tiles is easy in Godot. Furniture is harder: a sofa covers two tiles and a bit, its image has empty space at the corners, and centring the image puts it in the wrong place. The fix is to store two things with each sprite, the anchor and the footprint.</p>
+<figure><img src="../img/anchor.png" width="960" height="490" alt="A coffee table sprite of 70 by 57 px. A red dot marks its anchor at pixel 43, 56, the floor corner nearest the viewer. The footprint runs 110 cm to the left and 60 cm to the right of it." loading="lazy"><figcaption><code>coffee-table_sw.png</code>. The anchor is the floor corner nearest the viewer; the footprint is measured from there along both floor edges.</figcaption></figure>
+
+<h2>Setup</h2>
+<ol>
+<li>Copy <code>sprites/</code> and <code>pack.json</code> from the <a href="https://cansll.itch.io/cozy-iso-furniture-free">free set</a> to <code>res://iso_set/</code>.</li>
+<li>Set Project Settings &gt; Rendering &gt; Textures &gt; Canvas Textures &gt; Default Texture Filter to <strong>Nearest</strong>.</li>
+<li>Work in metres. One floor tile is 80 x 40 px and 1 x 1 m.</li>
+</ol>
+<p>The code below makes three scripts: <code>iso_piece.gd</code>, <code>iso_sort.gd</code> and <code>room.gd</code>. The name above each box says which script it belongs to. Copy all boxes with the same name into one file, in the order they appear here, and you have the whole script.</p>
+<p>The first script is a sprite that knows its place on the floor. This is what it stores:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/godot/iso_piece.gd">examples/godot/iso_piece.gd</a></figcaption><pre tabindex="0"><code>@tool
+class_name IsoPiece
+extends Sprite2D
+## A sprite of the free set, placed by its footprint.
+
+const PACK := "res://iso_set/pack.json"
+const TILE := Vector2(80, 40)
+
+## Footprint corner farthest from the viewer, in metres.
+## Steps of 0.05 always land on whole pixels.
+@export var start := Vector2.ZERO:
+    set(value):
+        start = value
+        _place()
+
+## Pixels a prop is raised to stand on a table top.
+## A prop is a child of the piece it stands on.
+@export var lift := 0:
+    set(value):
+        lift = value
+        _place()
+
+## Metres of footprint left and right of the anchor.
+var footprint := Vector2.ZERO
+
+static var _views := {}    # file name to its entry in pack.json
+
+
+func _ready() -&gt; void:
+    texture_changed.connect(_place)
+    _place()</code></pre></figure>
+<p>Its first helper turns a floor point into pixels:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/godot/iso_piece.gd">examples/godot/iso_piece.gd</a></figcaption><pre tabindex="0"><code>static func floor_to_px(uv: Vector2) -&gt; Vector2:
+    return Vector2((uv.x - uv.y) * TILE.x / 2, (uv.x + uv.y) * TILE.y / 2)</code></pre></figure>
+
+<h2>Anchor: move the image, not the node</h2>
+<p>A <code>Sprite2D</code> is centred by default. Turn that off and shift the image by the anchor, so that the node's <code>position</code> <em>is</em> the floor corner. For pixel art this matters too: a centred image of odd size sits on half pixels. The <a href="https://docs.godotengine.org/en/stable/classes/class_sprite2d.html">Sprite2D documentation</a> names <code>centered = false</code> as one way to keep pixel art from landing between pixels.</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/godot/iso_piece.gd">examples/godot/iso_piece.gd</a></figcaption><pre tabindex="0"><code>func _read_view() -&gt; void:
+    if texture == null:
+        return
+    if _views.is_empty():
+        var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PACK))
+        for object: Dictionary in pack.objects:
+            for view: Dictionary in object.views.values():
+                _views[view.file.get_file()] = view
+    var view: Dictionary = _views.get(texture.resource_path.get_file(), {})
+    if view.is_empty():
+        push_warning("%s is not in pack.json" % texture.resource_path)
+        return
+    centered = false
+    offset = -Vector2(view.anchor_x, view.anchor_y)
+    footprint = Vector2(view.footprint_cm[0], view.footprint_cm[1]) / 100</code></pre></figure>
+<p><code>pack.json</code> has one entry per view. For the coffee table: <code>"anchor_x": 43, "anchor_y": 56, "footprint_cm": [110, 60]</code>. An anchor can lie below the image: a round pot does not reach the corner of its square, and a wall clock hangs 72 px above its floor point.</p>
+
+<h2>Footprint: place by the far corner</h2>
+<p>For layouts it is easier to say where a piece <em>starts</em>: the corner farthest from the viewer. A sofa against the back wall starts at v = 0. Add the footprint to get the anchor:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/godot/iso_piece.gd">examples/godot/iso_piece.gd</a></figcaption><pre tabindex="0"><code>## Floor point of the anchor: the footprint corner nearest the viewer.
+func near_corner() -&gt; Vector2:
+    _read_view()
+    return start + footprint</code></pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/godot/iso_piece.gd">examples/godot/iso_piece.gd</a></figcaption><pre tabindex="0"><code>func _place() -&gt; void:
+    var at := floor_to_px(near_corner())
+    if get_parent() is IsoPiece:    # a prop: relative to its table
+        at -= floor_to_px(get_parent().near_corner())
+    position = at.round() - Vector2(0, lift)</code></pre></figure>
+<p>A prop on a table is a child of the table. It has its own start on the floor and is raised by <code>lift</code>, the height of the table top in pixels. As a child it moves with the table and is drawn right after it.</p>
+
+<h2>Line up the TileMapLayer</h2>
+<p><code>TileMapLayer</code> needs Godot 4.3 or newer. Use the isometric tile shape and the <strong>Diamond Down</strong> layout. Cell (0, 0) of such a layer has its back corner 40 px right of the layer's origin, so move the layer by (-40, 0). Cell (i, j) is then the tile between floor points (i, j) and (i + 1, j + 1). This is the start of <code>room.gd</code>, the script of a <code>Node2D</code>:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/godot/room.gd">examples/godot/room.gd</a></figcaption><pre tabindex="0"><code>extends Node2D
+## A living room from the free set: back walls, floor, rug,
+## then furniture ordered by footprint.
+
+const FLOOR := preload("res://iso_set/sprites/floor-honey-planks_sw.png")
+const SIZE := Vector2i(5, 5)
+
+
+func _floor() -&gt; TileMapLayer:
+    var source := TileSetAtlasSource.new()
+    source.texture = FLOOR
+    source.texture_region_size = Vector2i(80, 40)
+    source.create_tile(Vector2i.ZERO)
+
+    var tiles := TileSet.new()
+    tiles.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
+    tiles.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
+    tiles.tile_size = Vector2i(80, 40)
+    tiles.add_source(source, 0)
+
+    var layer := TileMapLayer.new()
+    layer.tile_set = tiles
+    layer.position = Vector2(-40, 0)    # cell (0, 0) now starts at floor (0, 0)
+    for i in SIZE.x:
+        for j in SIZE.y:
+            layer.set_cell(Vector2i(i, j), 0, Vector2i.ZERO)
+    return layer</code></pre></figure>
+
+<h2>Order without Y Sort</h2>
+<p>Y Sort compares one point per node and fails on long pieces; the <a href="isometric-draw-order.html">draw order guide</a> shows why. Leave it off for the furniture node and reorder its children by footprint, once after loading and again when a piece moves. These are the two tests from that guide, written for <code>Rect2</code>:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/godot/iso_sort.gd">examples/godot/iso_sort.gd</a></figcaption><pre tabindex="0"><code>class_name IsoSort
+## Orders the IsoPiece children of a node back to front by footprint.
+## Leave Y Sort off on that node. Other children are not sorted:
+## they end up after the pieces, so they are drawn on top.
+
+const EPS := 0.0001
+
+
+## True when a has to be drawn before b.
+static func is_behind(a: Rect2, b: Rect2) -&gt; bool:
+    var back_u := a.end.x &lt;= b.position.x + EPS
+    var back_v := a.end.y &lt;= b.position.y + EPS
+    var front_u := b.end.x &lt;= a.position.x + EPS
+    var front_v := b.end.y &lt;= a.position.y + EPS
+    return (back_u and not front_v) or (back_v and not front_u)
+
+
+## True when two footprints share floor. Pieces that only touch do not.
+static func overlaps(a: Rect2, b: Rect2) -&gt; bool:
+    return a.position.x &lt; b.end.x - EPS and b.position.x &lt; a.end.x - EPS \
+            and a.position.y &lt; b.end.y - EPS and b.position.y &lt; a.end.y - EPS</code></pre></figure>
+<p>The sort uses them on every pair of pieces:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/godot/iso_sort.gd">examples/godot/iso_sort.gd</a></figcaption><pre tabindex="0"><code>static func sort(parent: Node) -&gt; void:
+    var pieces: Array[IsoPiece] = []
+    for child in parent.get_children():
+        if child is IsoPiece:
+            pieces.append(child)
+    for i in pieces.size():
+        for j in i:
+            if overlaps(_box(pieces[j]), _box(pieces[i])):
+                push_warning("Footprints overlap: %s and %s"
+                        % [pieces[j].name, pieces[i].name])
+    var order: Array[IsoPiece] = []
+    for piece in pieces:
+        _visit(piece, pieces, order, [])
+    for i in order.size():
+        parent.move_child(order[i], i)
+
+
+static func _visit(piece: IsoPiece, pieces: Array[IsoPiece],
+        order: Array[IsoPiece], open: Array) -&gt; void:
+    if piece in order:
+        return
+    if piece in open:
+        push_warning("No draw order around %s" % piece.name)
+        return
+    open.append(piece)
+    for other in pieces:
+        if other != piece and is_behind(_box(other), _box(piece)):
+            _visit(other, pieces, order, open)
+    order.append(piece)
+
+
+static func _box(piece: IsoPiece) -&gt; Rect2:
+    return Rect2(piece.start, piece.near_corner() - piece.start)</code></pre></figure>
+<p>If two footprints overlap, <code>IsoSort</code> prints a warning with both names.</p>
+<p>It orders <code>IsoPiece</code> children only, and puts them first in the child list. Any other node under the same parent, such as a plain character sprite, is then drawn on top of all the furniture. A character that walks between the pieces needs a footprint of its own in the same sort; this example does not include one.</p>
+
+<h2>A whole room</h2>
+<p>Walls, rug and floor are separate nodes, drawn before the furniture. The furniture is a plain list:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/godot/room.gd">examples/godot/room.gd</a></figcaption><pre tabindex="0"><code># [sprite, start]. IsoSort puts the pieces in draw order, so any order will do.
+const FURNITURE := [
+    [preload("res://iso_set/sprites/armchair_nw.png"), Vector2(3.95, 2.5)],
+    [preload("res://iso_set/sprites/coffee-table_sw.png"), Vector2(1.95, 1.75)],
+    [preload("res://iso_set/sprites/three-seat-sofa_sw.png"), Vector2(1.45, 0)],
+    [preload("res://iso_set/sprites/floor-lamp-with-fabric-shade_sw.png"), Vector2(0.85, 0.1)],
+    [preload("res://iso_set/sprites/monstera-in-a-clay-pot_sw.png"), Vector2(4.15, 0.1)],
+    [preload("res://iso_set/sprites/tall-bookshelf_se.png"), Vector2(0, 3.35)],
+    [preload("res://iso_set/sprites/brick-fireplace_se.png"), Vector2(0, 1.8)],
+    [preload("res://iso_set/sprites/tall-bookshelf_se.png"), Vector2(0, 0.65)],
+]
+# [sprite, start, index of the piece it stands on, pixels up]
+const PROPS := [
+    [preload("res://iso_set/sprites/three-candles-on-a-plate_sw.png"), Vector2(0.15, 2.4), 6, 40],
+    [preload("res://iso_set/sprites/teapot-with-two-cups-on-a-tray_sw.png"), Vector2(2.35, 1.85), 1, 22],
+]</code></pre></figure>
+<p>Walls and rug are lists of the same kind. They are drawn in list order, so the clock comes after the wall it hangs on:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/godot/room.gd">examples/godot/room.gd</a></figcaption><pre tabindex="0"><code>const WALLS := [
+    [preload("res://iso_set/sprites/wall-corner-cap_sw.png"), Vector2(-0.15, -0.15)],
+    [preload("res://iso_set/sprites/wall-cream-plain_sw.png"), Vector2(0, -0.15)],
+    [preload("res://iso_set/sprites/wall-cream-plain_sw.png"), Vector2(1, -0.15)],
+    [preload("res://iso_set/sprites/wall-cream-window_sw.png"), Vector2(2, -0.15)],
+    [preload("res://iso_set/sprites/wall-cream-plain_sw.png"), Vector2(3, -0.15)],
+    [preload("res://iso_set/sprites/wall-cream-plain_sw.png"), Vector2(4, -0.15)],
+    [preload("res://iso_set/sprites/wall-cream-plain_se.png"), Vector2(-0.15, 0)],
+    [preload("res://iso_set/sprites/wall-cream-plain_se.png"), Vector2(-0.15, 1)],
+    [preload("res://iso_set/sprites/wall-cream-plain_se.png"), Vector2(-0.15, 2)],
+    [preload("res://iso_set/sprites/wall-cream-plain_se.png"), Vector2(-0.15, 3)],
+    [preload("res://iso_set/sprites/wall-cream-plain_se.png"), Vector2(-0.15, 4)],
+    [preload("res://iso_set/sprites/wall-decor-clock_se.png"), Vector2(-0.15, 2)],
+    [preload("res://iso_set/sprites/wall-end_sw.png"), Vector2(5, -0.15)],
+    [preload("res://iso_set/sprites/wall-end_se.png"), Vector2(-0.15, 5)],
+]
+const RUGS := [
+    [preload("res://iso_set/sprites/plain-beige-rug-3x2_sw.png"), Vector2(1, 1.25)],
+]</code></pre></figure>
+<p>What is left is to put it all in the tree, from back to front:</p>
+<figure class="code"><figcaption><a href="https://github.com/cansll/cozy-iso-kit/blob/main/examples/godot/room.gd">examples/godot/room.gd</a></figcaption><pre tabindex="0"><code>func _ready() -&gt; void:
+    scale = Vector2(2, 2)
+    position = Vector2(480, 226)    # fits a window of 960 x 640 px
+    _add_layer(WALLS)
+    add_child(_floor())
+    _add_layer(RUGS)
+    var furniture := _add_layer(FURNITURE)
+    for entry: Array in PROPS:
+        _add_piece(furniture.get_child(entry[2]), entry[0], entry[1], entry[3])
+    IsoSort.sort(furniture)
+
+
+func _add_layer(list: Array) -&gt; Node2D:
+    var layer := Node2D.new()
+    add_child(layer)
+    for entry: Array in list:
+        _add_piece(layer, entry[0], entry[1])
+    return layer
+
+
+func _add_piece(parent: Node, sprite: Texture2D, start: Vector2, lift := 0) -&gt; void:
+    var piece := IsoPiece.new()
+    piece.name = sprite.resource_path.get_file().get_basename()
+    piece.texture = sprite
+    piece.start = start
+    piece.lift = lift
+    parent.add_child(piece, true)</code></pre></figure>
+<p>Attach <code>room.gd</code> to a <code>Node2D</code> in an empty scene and run it.</p>
+<figure><img src="../img/living_room.png" width="880" height="676" alt="The finished living room with sofa, armchair, coffee table, fireplace, bookshelves, lamp and plant" loading="lazy"><figcaption>The room those scripts make. The whole project is in <code><a href="https://github.com/cansll/cozy-iso-kit/tree/main/examples/godot">examples/<wbr>godot/</a></code>; it was run in Godot 4.6.3.</figcaption></figure>
+
+<p class="next">In the browser: <a href="../tools/isometric-grid-converter.html">Isometric grid converter</a>, <a href="../tools/sprite-anchor-finder.html">Sprite anchor finder</a>, <a href="../tools/isometric-draw-order-checker.html">Draw order checker</a></p>
+<p class="next">Next guide: <a href="isometric-furniture-in-phaser-3.html">Isometric furniture in Phaser 3: origin, depth and a walker</a></p>
+<aside class="card" aria-label="Free set">
+<a class="shot" href="https://cansll.itch.io/cozy-iso-furniture-free" tabindex="-1" aria-hidden="true"><img src="../img/card_free.png" width="630" height="500" alt="" loading="lazy"></a>
+<div><p class="label">Free set</p><p>The free furniture set: 32 objects, 75 PNG sprites and pack.json.</p>
+<p><a class="button" href="https://cansll.itch.io/cozy-iso-furniture-free">Get it on itch.io</a></p></div>
+</aside>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://cansll.itch.io">Ternkiln Studio</a>. Code on this site is under the MIT License; guide texts, pictures and sprites are not. No cookies, no tracking, no JavaScript on this page.</p>
+</footer>
+</body>
+</html>
