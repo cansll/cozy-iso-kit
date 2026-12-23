@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://cansll.github.io/cozy-iso-kit/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-grid-maths.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-draw-order.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-sprite-pivot.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-sprites-in-godot-4.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-phaser-3.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-pixijs.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-rooms-in-pygame.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-tiled.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/readable-isometric-room.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-characters-behind-walls.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/tools/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/tools/isometric-grid-converter.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/tools/sprite-anchor-finder.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cansll.github.io/cozy-iso-kit/tools/isometric-draw-order-checker.html</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-grid-maths.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-draw-order.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-sprite-pivot.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-sprites-in-godot-4.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-phaser-3.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-pixijs.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-rooms-in-pygame.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-furniture-in-tiled.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/readable-isometric-room.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/guides/isometric-characters-behind-walls.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/tools/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/tools/isometric-grid-converter.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/tools/sprite-anchor-finder.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://cansll.github.io/cozy-iso-kit/tools/isometric-draw-order-checker.html</loc><lastmod>2026-12-23</lastmod></url>
 </urlset>
