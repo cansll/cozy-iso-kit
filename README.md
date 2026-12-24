@@ -29,6 +29,11 @@ Three small tools that run in the browser. Their source is in `docs/js/`.
 - [Sprite anchor finder](https://cansll.github.io/cozy-iso-kit/tools/sprite-anchor-finder.html): anchor and footprint of your own PNG, as pack.json, GDScript or Phaser code
 - [Draw order checker](https://cansll.github.io/cozy-iso-kit/tools/isometric-draw-order-checker.html): the correct order of a room, and the pairs y-sort gets wrong
 
+## Libraries
+
+- [Iso Rooms](godot_iso_rooms): Godot 4 add-on that places, sorts and walks around 2:1 isometric sprites. MIT.
+- [iso-footprint-sort](iso-footprint-sort): draw order by footprint in plain JavaScript, no dependencies. MIT.
+
 ## The free set
 
 **[Get it on itch.io](https://cansll.itch.io/cozy-iso-furniture-free).** The sprites are not in this repository, because their licence does not allow sharing the files.

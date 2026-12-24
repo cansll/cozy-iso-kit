@@ -4,7 +4,8 @@ Two licences apply in this repository. Read which part you are using.
 
 
 1. CODE: MIT License
-   Applies to the files in examples/, to the CSS and JavaScript in docs/, to the HTML markup of the pages in docs/, and
+   Applies to the files in examples/, godot_iso_rooms/ and iso-footprint-sort/ (each also carries its own LICENSE
+   file), to the CSS and JavaScript in docs/, to the HTML markup of the pages in docs/, and
    to the code shown in code blocks in those pages and in README.md. The guide texts and other prose around that code
    are under part 2.
 

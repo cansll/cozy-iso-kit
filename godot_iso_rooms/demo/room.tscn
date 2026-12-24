@@ -1,0 +1,108 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://demo/demo.gd" id="1"]
+[ext_resource type="Script" path="res://addons/iso_rooms/iso_room.gd" id="2"]
+[ext_resource type="Script" path="res://demo/box_piece.gd" id="3"]
+[ext_resource type="Script" path="res://addons/iso_rooms/iso_room_walker.gd" id="4"]
+[ext_resource type="Script" path="res://demo/floor.gd" id="5"]
+[ext_resource type="Script" path="res://demo/figure.gd" id="6"]
+
+[node name="Demo" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Room" type="Node2D" parent="."]
+position = Vector2(480, 180)
+scale = Vector2(2, 2)
+script = ExtResource("2")
+
+[node name="Floor" type="Node2D" parent="Room"]
+script = ExtResource("5")
+
+[node name="Rug" type="Sprite2D" parent="Room"]
+position = Vector2(-16, 152)
+script = ExtResource("3")
+height = 0
+color = Color(0.88, 0.82, 0.72, 1)
+footprint = Vector2(3, 3)
+flat = true
+
+[node name="Shelf" type="Sprite2D" parent="Room"]
+position = Vector2(112, 72)
+script = ExtResource("3")
+height = 56
+color = Color(0.557, 0.4, 0.29, 1)
+footprint = Vector2(3, 0.5)
+
+[node name="Cabinet" type="Sprite2D" parent="Room"]
+position = Vector2(-80, 56)
+script = ExtResource("3")
+height = 36
+color = Color(0.557, 0.4, 0.29, 1)
+footprint = Vector2(0.5, 2)
+
+[node name="ChairBehind" type="Sprite2D" parent="Room"]
+position = Vector2(0, 80)
+script = ExtResource("3")
+height = 14
+color = Color(0.353, 0.502, 0.639, 1)
+footprint = Vector2(0.5, 0.5)
+
+[node name="Table" type="Sprite2D" parent="Room"]
+position = Vector2(32, 128)
+script = ExtResource("3")
+height = 22
+color = Color(0.725, 0.541, 0.369, 1)
+footprint = Vector2(3, 1)
+
+[node name="Vase" type="Sprite2D" parent="Room/Table"]
+position = Vector2(-24, -28)
+script = ExtResource("3")
+height = 12
+color = Color(0.427, 0.604, 0.455, 1)
+footprint = Vector2(0.25, 0.25)
+lift = 22
+
+[node name="ChairInFront" type="Sprite2D" parent="Room"]
+position = Vector2(-64, 96)
+script = ExtResource("3")
+height = 14
+color = Color(0.353, 0.502, 0.639, 1)
+footprint = Vector2(0.5, 0.5)
+
+[node name="Crate" type="Sprite2D" parent="Room"]
+position = Vector2(144, 120)
+script = ExtResource("3")
+height = 24
+color = Color(0.761, 0.427, 0.373, 1)
+footprint = Vector2(1, 1)
+
+[node name="Bench" type="Sprite2D" parent="Room"]
+position = Vector2(-16, 168)
+script = ExtResource("3")
+height = 12
+color = Color(0.427, 0.604, 0.455, 1)
+footprint = Vector2(2, 0.5)
+
+[node name="Walker" type="Node2D" parent="Room"]
+position = Vector2(-12.8, 134.4)
+script = ExtResource("4")
+
+[node name="Figure" type="Node2D" parent="Room/Walker"]
+script = ExtResource("6")
+
+[node name="Ghost" type="Node2D" parent="."]
+position = Vector2(480, 180)
+scale = Vector2(2, 2)
+script = ExtResource("2")
+
+[node name="Box" type="Sprite2D" parent="Ghost"]
+visible = false
+script = ExtResource("3")
+
+[node name="Info" type="Label" parent="."]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 700.0
+offset_bottom = 90.0
+text = "Arrow keys: walk. Click: put down a box or take it away.
+Tab: change the drawing order. Now: footprint"

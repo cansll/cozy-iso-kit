@@ -1,0 +1,41 @@
+{
+  "name": "iso-footprint-sort",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Draw order for isometric rooms: sorts pieces by their footprint, keeps the order while they move, reports overlaps and cycles. No dependencies.",
+  "keywords": [
+    "isometric",
+    "2:1",
+    "draw order",
+    "depth sort",
+    "z-order",
+    "footprint",
+    "gamedev",
+    "phaser",
+    "pixi"
+  ],
+  "license": "MIT",
+  "author": "Ternkiln Studio",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./src/index.d.ts",
+  "files": [
+    "src",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/grid.test.js test/order.test.js test/readme.test.js test/room.test.js",
+    "types": "tsc --noEmit --strict --target es2022 --module nodenext test/types.ts",
+    "bench": "node bench/bench.js"
+  }
+}
